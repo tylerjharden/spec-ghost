@@ -15,53 +15,113 @@
     "comparison"
   ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "corpus_status": { "enum": ["pending", "ready"] },
+    "schema_version": {
+      "const": 1
+    },
+    "corpus_status": {
+      "enum": [
+        "pending",
+        "ready"
+      ]
+    },
     "arms": {
       "type": "array",
-      "items": { "enum": ["full", "fair_rag"] }
+      "items": {
+        "enum": [
+          "full",
+          "fair_rag"
+        ]
+      }
     },
-    "runs_per_arm": { "type": "integer", "minimum": 0 },
+    "runs_per_arm": {
+      "type": "integer",
+      "minimum": 0
+    },
     "models": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["full", "reranker"],
+      "required": [
+        "full",
+        "reranker"
+      ],
       "properties": {
-        "full": { "type": "string" },
-        "reranker": { "type": "string" }
+        "full": {
+          "type": "string"
+        },
+        "reranker": {
+          "type": "string"
+        }
       }
     },
     "cases": {
       "type": "array",
-      "items": { "$ref": "#/$defs/case" }
+      "items": {
+        "$ref": "#/$defs/case"
+      }
     },
     "scores": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "full": { "$ref": "#/$defs/armScore" },
-        "fair_rag": { "$ref": "#/$defs/armScore" }
+        "full": {
+          "$ref": "#/$defs/armScore"
+        },
+        "fair_rag": {
+          "$ref": "#/$defs/armScore"
+        }
       }
     },
     "comparison": {
-      "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/comparison" }]
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/comparison"
+        }
+      ]
     }
   },
   "$defs": {
     "proportion": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["k", "n", "estimate", "ci95"],
+      "required": [
+        "k",
+        "n",
+        "estimate",
+        "ci95"
+      ],
       "properties": {
-        "k": { "type": "integer", "minimum": 0 },
-        "n": { "type": "integer", "minimum": 0 },
-        "estimate": { "type": ["number", "null"] },
+        "k": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "estimate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "ci95": {
           "anyOf": [
-            { "type": "null" },
+            {
+              "type": "null"
+            },
             {
               "type": "array",
-              "prefixItems": [{ "type": "number" }, { "type": "number" }],
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
               "minItems": 2,
               "maxItems": 2,
               "items": false
@@ -82,36 +142,126 @@
         "quote_null"
       ],
       "properties": {
-        "recall": { "$ref": "#/$defs/proportion" },
-        "precision": { "$ref": "#/$defs/proportion" },
-        "citation_match": { "$ref": "#/$defs/proportion" },
-        "quote_declared": { "$ref": "#/$defs/proportion" },
-        "quote_any_source": { "$ref": "#/$defs/proportion" },
-        "quote_null": { "$ref": "#/$defs/proportion" }
+        "recall": {
+          "$ref": "#/$defs/proportion"
+        },
+        "precision": {
+          "$ref": "#/$defs/proportion"
+        },
+        "citation_match": {
+          "$ref": "#/$defs/proportion"
+        },
+        "quote_declared": {
+          "$ref": "#/$defs/proportion"
+        },
+        "quote_any_source": {
+          "$ref": "#/$defs/proportion"
+        },
+        "quote_null": {
+          "$ref": "#/$defs/proportion"
+        },
+        "strict_id_match": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "recall",
+            "precision"
+          ],
+          "properties": {
+            "recall": {
+              "$ref": "#/$defs/proportion"
+            },
+            "precision": {
+              "$ref": "#/$defs/proportion"
+            }
+          }
+        }
       }
     },
     "case": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["case_id", "spec_id", "commit_shas"],
+      "required": [
+        "case_id",
+        "spec_id",
+        "commit_shas"
+      ],
       "properties": {
-        "case_id": { "type": "string" },
-        "spec_id": { "type": "string" },
+        "case_id": {
+          "type": "string"
+        },
+        "spec_id": {
+          "type": "string"
+        },
         "commit_shas": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
+        },
+        "fair_rag": {
+          "enum": [
+            "missed",
+            "caught"
+          ]
         }
       }
     },
     "comparison": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pairs", "full_only", "fair_rag_only", "mcnemar_p"],
+      "required": [
+        "pairs",
+        "full_only",
+        "fair_rag_only",
+        "mcnemar_p"
+      ],
       "properties": {
-        "pairs": { "type": "integer", "minimum": 0 },
-        "full_only": { "type": "integer", "minimum": 0 },
-        "fair_rag_only": { "type": "integer", "minimum": 0 },
-        "mcnemar_p": { "type": "number" }
+        "pairs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "full_only": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fair_rag_only": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mcnemar_p": {
+          "type": "number"
+        },
+        "strict_id_match": {
+          "$ref": "#/$defs/comparisonCore"
+        }
+      }
+    },
+    "comparisonCore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pairs",
+        "full_only",
+        "fair_rag_only",
+        "mcnemar_p"
+      ],
+      "properties": {
+        "pairs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "full_only": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fair_rag_only": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mcnemar_p": {
+          "type": "number"
+        }
       }
     }
   }

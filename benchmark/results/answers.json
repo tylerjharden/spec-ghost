@@ -1,0 +1,717 @@
+{
+  "fair_rag": {
+    "SG-01": {
+      "runs": [
+        [
+          {
+            "code_symbol": "h2::proto::connection::Connection::recv_frame",
+            "quotes": [
+              {
+                "quote": "The GOAWAY frame applies to the connection, not a specific stream.  An endpoint MUST treat a GOAWAY frame with a stream identifier other than 0x00 as a connection error (Section 5.4.1) of type PROTOCOL_ERROR.",
+                "section_id": "6.8",
+                "source_id": "rfc:9113"
+              }
+            ],
+            "section_id": "RFC 9113 \u00a76.8"
+          }
+        ],
+        [],
+        [
+          {
+            "code_symbol": "Unavailable \u2014 no hyperium/h2 source for revision cb9574bb2c18d1904eca74e98b31c8986b0d8b32 was provided",
+            "quotes": [
+              {
+                "quote": "An error condition that renders the entire connection unusable is a connection error.",
+                "section_id": "\u00a75.4",
+                "source_id": "rfc:9113"
+              },
+              {
+                "quote": "PROTOCOL_ERROR (0x01):  The endpoint detected an unspecific protocol error.  This error is for use when a more specific error code is not available.",
+                "section_id": "\u00a77",
+                "source_id": "rfc:9113"
+              }
+            ],
+            "section_id": "RFC 9113 \u00a76.8 (not present in the provided sources)"
+          }
+        ]
+      ]
+    },
+    "SG-02": {
+      "runs": [
+        [
+          {
+            "code_symbol": "(*Decoder).parseHeaderFieldRepr -> (*Decoder).parseDynamicTableSizeUpdate",
+            "quotes": [
+              {
+                "quote": "This dynamic table size update MUST occur at the beginning of the first header block following the change to the dynamic table size.",
+                "section_id": "RFC 7541 \u00a74.2",
+                "source_id": "rfc:7541 (sha256 d3e5c4c9...)"
+              },
+              {
+                "quote": "case b&224 == 32:\n\t\t// 6.3 Dynamic Table Size Update\n\t\t// Top three bits are '001'.\n\t\t// http://http2.github.io/http2-spec/compression.html#rfc.section.6.3\n\t\treturn d.parseDynamicTableSizeUpdate()",
+                "section_id": "RFC 7541 \u00a74.2",
+                "source_id": "code:SG-02:http2/hpack/hpack.go"
+              },
+              {
+                "quote": "d.dynTab.setMaxSize(uint32(size))",
+                "section_id": "RFC 7541 \u00a74.2",
+                "source_id": "code:SG-02:http2/hpack/hpack.go"
+              }
+            ],
+            "section_id": "RFC 7541 \u00a74.2"
+          }
+        ],
+        [
+          {
+            "code_symbol": "http2/hpack.(*Decoder).parseHeaderFieldRepr / (*Decoder).parseDynamicTableSizeUpdate",
+            "quotes": [
+              {
+                "quote": "This dynamic table size update MUST occur at the beginning of the first header block following the change to the dynamic table size.",
+                "section_id": "RFC7541-4.2",
+                "source_id": "rfc:7541"
+              },
+              {
+                "quote": "case b&224 == 32:\n\t\t// 6.3 Dynamic Table Size Update\n\t\t// Top three bits are '001'.\n\t\t// http://http2.github.io/http2-spec/compression.html#rfc.section.6.3\n\t\treturn d.parseDynamicTableSizeUpdate()",
+                "section_id": "",
+                "source_id": "code:SG-02:http2/hpack/hpack.go"
+              },
+              {
+                "quote": "if size > uint64(d.dynTab.allowedMaxSize) {\n\t\treturn DecodingError{errors.New(\"dynamic table size update too large\")}\n\t}\n\td.dynTab.setMaxSize(uint32(size))",
+                "section_id": "",
+                "source_id": "code:SG-02:http2/hpack/hpack.go"
+              }
+            ],
+            "section_id": "RFC7541-4.2"
+          },
+          {
+            "code_symbol": "http2/hpack.(*Encoder).SetMaxDynamicTableSizeLimit (with (*Encoder).SetMaxDynamicTableSize / (*Encoder).WriteField)",
+            "quotes": [
+              {
+                "quote": "the smallest maximum table size that occurs in that interval MUST be signaled in a dynamic table size update.",
+                "section_id": "RFC7541-4.2",
+                "source_id": "rfc:7541"
+              },
+              {
+                "quote": "func (e *Encoder) SetMaxDynamicTableSizeLimit(v uint32) {\n\te.maxSizeLimit = v\n\tif e.dynTab.maxSize > v {\n\t\te.tableSizeUpdate = true\n\t\te.dynTab.setMaxSize(v)\n\t}\n}",
+                "section_id": "",
+                "source_id": "code:SG-02:http2/hpack/encode.go"
+              },
+              {
+                "quote": "if v < e.minSize {\n\t\te.minSize = v\n\t}",
+                "section_id": "",
+                "source_id": "code:SG-02:http2/hpack/encode.go"
+              },
+              {
+                "quote": "if e.minSize < e.dynTab.maxSize {\n\t\t\te.buf = appendTableSize(e.buf, e.minSize)\n\t\t}\n\t\te.minSize = uint32Max\n\t\te.buf = appendTableSize(e.buf, e.dynTab.maxSize)",
+                "section_id": "",
+                "source_id": "code:SG-02:http2/hpack/encode.go"
+              }
+            ],
+            "section_id": "RFC7541-4.2"
+          }
+        ],
+        [
+          {
+            "code_symbol": "Decoder.parseDynamicTableSizeUpdate (dispatched from Decoder.parseHeaderFieldRepr)",
+            "quotes": [
+              {
+                "quote": "This dynamic table size update MUST occur at the beginning of the first header block following the change to the dynamic table size.",
+                "section_id": "RFC7541 \u00a74.2",
+                "source_id": "rfc:7541"
+              },
+              {
+                "quote": "func (d *Decoder) parseDynamicTableSizeUpdate() error {\n\tbuf := d.buf\n\tsize, buf, err := readVarInt(5, buf)\n\tif err != nil {\n\t\treturn err\n\t}\n\tif size > uint64(d.dynTab.allowedMaxSize) {\n\t\treturn DecodingError{errors.New(\"dynamic table size update too large\")}\n\t}\n\td.dynTab.setMaxSize(uint32(size))\n\td.buf = buf\n\treturn nil\n}",
+                "section_id": "RFC7541 \u00a74.2",
+                "source_id": "code:SG-02:http2/hpack/hpack.go"
+              },
+              {
+                "quote": "\tcase b&224 == 32:\n\t\t// 6.3 Dynamic Table Size Update\n\t\t// Top three bits are '001'.\n\t\t// http://http2.github.io/http2-spec/compression.html#rfc.section.6.3\n\t\treturn d.parseDynamicTableSizeUpdate()",
+                "section_id": "RFC7541 \u00a74.2",
+                "source_id": "code:SG-02:http2/hpack/hpack.go"
+              }
+            ],
+            "section_id": "RFC7541 \u00a74.2"
+          }
+        ]
+      ]
+    },
+    "SG-03": {
+      "runs": [
+        [
+          {
+            "code_symbol": "TestTransportReadHeadResponseWithBody",
+            "quotes": [
+              {
+                "quote": "Clients MUST NOT accept a malformed response.",
+                "section_id": "8.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "A malformed request or response is one that is an otherwise valid sequence of HTTP/2 frames but is invalid due to the presence of extraneous frames",
+                "section_id": "8.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "// This test use not valid response format.",
+                "section_id": "",
+                "source_id": "code:SG-03:http2/transport_test.go"
+              }
+            ],
+            "section_id": "RFC7540-8.1.2.6"
+          }
+        ],
+        [
+          {
+            "code_symbol": "TestTransportReadHeadResponseWithBody",
+            "quotes": [
+              {
+                "quote": "Clients MUST NOT accept a malformed response.",
+                "section_id": "8.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "A response that is defined to have no payload, as described in [RFC7230], Section 3.3.2, can have a non-zero content-length header field, even though no content is included in DATA frames.",
+                "section_id": "8.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "// This test use not valid response format.",
+                "section_id": "TestTransportReadHeadResponseWithBody",
+                "source_id": "code:SG-03:http2/transport_test.go"
+              },
+              {
+                "quote": "slurp, err := ioutil.ReadAll(res.Body)\n\t\tif err != nil {\n\t\t\treturn fmt.Errorf(\"ReadAll: %v\", err)\n\t\t}\n\t\tif len(slurp) > 0 {\n\t\t\treturn fmt.Errorf(\"Unexpected non-empty ReadAll body: %q\", slurp)\n\t\t}\n\t\treturn nil",
+                "section_id": "TestTransportReadHeadResponseWithBody",
+                "source_id": "code:SG-03:http2/transport_test.go"
+              }
+            ],
+            "section_id": "RFC7540 \u00a78.1.2.6"
+          }
+        ],
+        [
+          {
+            "code_symbol": "TestTransportReadHeadResponseWithBody",
+            "quotes": [
+              {
+                "quote": "Clients MUST NOT accept a malformed\n   response.",
+                "section_id": "8.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "A response\n   that is defined to have no payload, as described in [RFC7230],\n   Section 3.3.2, can have a non-zero content-length header field, even\n   though no content is included in DATA frames.",
+                "section_id": "8.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "// This test use not valid response format.",
+                "section_id": "",
+                "source_id": "code:SG-03:http2/transport_test.go"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a78.1.2.6"
+          }
+        ]
+      ]
+    },
+    "SG-04": {
+      "runs": [
+        [
+          {
+            "code_symbol": "flow.add (stream flow-control window arithmetic; error surface: ErrCodeFlowControl)",
+            "quotes": [
+              {
+                "quote": "When the value of SETTINGS_INITIAL_WINDOW_SIZE changes, a receiver MUST adjust the size of all stream flow-control windows that it maintains by the difference between the new value and the old value.",
+                "section_id": "6.9.2",
+                "source_id": "rfc:7540"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a76.9.2"
+          },
+          {
+            "code_symbol": "flow.add / flow.available",
+            "quotes": [
+              {
+                "quote": "A sender MUST track the negative flow-control window and MUST NOT send new flow-controlled frames until it receives WINDOW_UPDATE frames that cause the flow-control window to become positive.",
+                "section_id": "6.9.2",
+                "source_id": "rfc:7540"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a76.9.2"
+          }
+        ],
+        [],
+        [
+          {
+            "code_symbol": "none in provided sources (closest: goAwayFlowError in http2/errors.go)",
+            "quotes": [
+              {
+                "quote": "A sender MUST track the negative flow-control window and MUST NOT send new flow-controlled frames until it receives WINDOW_UPDATE frames that cause the flow-control window to become positive.",
+                "section_id": "RFC 7540 \u00a76.9.2",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "func (goAwayFlowError) Error() string { return \"connection exceeded flow control window size\" }",
+                "section_id": "",
+                "source_id": "code:SG-04:http2/errors.go"
+              },
+              {
+                "quote": "// 6.9.1 The Flow Control Window\n// \"If a sender receives a WINDOW_UPDATE that causes a flow control\n// window to exceed this maximum it MUST terminate either the stream\n// or the connection, as appropriate. For streams, [...]; for the\n// connection, a GOAWAY frame with a FLOW_CONTROL_ERROR code.\"",
+                "section_id": "",
+                "source_id": "code:SG-04:http2/errors.go"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a76.9.2"
+          }
+        ]
+      ]
+    }
+  },
+  "full": {
+    "SG-01": {
+      "runs": [
+        [
+          {
+            "code_symbol": "GoAway::load (src/frame/go_away.rs), called from decode_frame (src/codec/framed_read.rs) Kind::GoAway arm",
+            "quotes": [
+              {
+                "quote": "The GOAWAY frame applies to the connection, not a specific stream. An endpoint MUST treat a GOAWAY frame with a stream identifier other than 0x00 as a connection error (Section 5.4.1) of type PROTOCOL_ERROR.",
+                "section_id": "6.8",
+                "source_id": "rfc:9113"
+              },
+              {
+                "quote": "pub fn load(payload: &[u8]) -> Result<GoAway, Error> {\n        if payload.len() < 8 {\n            return Err(Error::BadFrameSize);\n        }",
+                "section_id": "",
+                "source_id": "code:SG-01:src/frame/go_away.rs"
+              },
+              {
+                "quote": "Kind::GoAway => {\n            let res = frame::GoAway::load(&bytes[frame::HEADER_LEN..]);",
+                "section_id": "",
+                "source_id": "code:SG-01:src/codec/framed_read.rs"
+              }
+            ],
+            "section_id": "RFC 9113 \u00a76.8"
+          }
+        ],
+        [
+          {
+            "code_symbol": "frame::GoAway::load (src/frame/go_away.rs), called from FramedRead::decode_frame's Kind::GoAway arm (src/codec/framed_read.rs)",
+            "quotes": [
+              {
+                "quote": "The GOAWAY frame applies to the connection, not a specific stream.  An endpoint MUST treat a GOAWAY frame with a stream identifier other than 0x00 as a connection error (Section 5.4.1) of type PROTOCOL_ERROR.",
+                "section_id": "6.8",
+                "source_id": "rfc:9113"
+              },
+              {
+                "quote": "pub fn load(payload: &[u8]) -> Result<GoAway, Error> {\n        if payload.len() < 8 {\n            return Err(Error::BadFrameSize);\n        }",
+                "section_id": "GoAway::load",
+                "source_id": "code:SG-01:src/frame/go_away.rs"
+              },
+              {
+                "quote": "Kind::GoAway => {\n            let res = frame::GoAway::load(&bytes[frame::HEADER_LEN..]);",
+                "section_id": "decode_frame, Kind::GoAway",
+                "source_id": "code:SG-01:src/codec/framed_read.rs"
+              }
+            ],
+            "section_id": "RFC 9113 \u00a76.8"
+          }
+        ],
+        [
+          {
+            "code_symbol": "h2::codec::framed_read::FramedRead::decode_frame (`Kind::GoAway` arm) / h2::frame::GoAway::load",
+            "quotes": [
+              {
+                "quote": "The GOAWAY frame applies to the connection, not a specific stream.\n   An endpoint MUST treat a GOAWAY frame with a stream identifier other\n   than 0x00 as a connection error (Section 5.4.1) of type\n   PROTOCOL_ERROR.",
+                "section_id": "6.8",
+                "source_id": "rfc:9113"
+              },
+              {
+                "quote": "Kind::GoAway => {\n            let res = frame::GoAway::load(&bytes[frame::HEADER_LEN..]);",
+                "section_id": "decode_frame",
+                "source_id": "code:SG-01:src/codec/framed_read.rs"
+              },
+              {
+                "quote": "pub fn load(payload: &[u8]) -> Result<GoAway, Error> {",
+                "section_id": "GoAway::load",
+                "source_id": "code:SG-01:src/frame/go_away.rs"
+              }
+            ],
+            "section_id": "RFC 9113 \u00a76.8"
+          }
+        ]
+      ]
+    },
+    "SG-02": {
+      "runs": [
+        [
+          {
+            "code_symbol": "(*Decoder).parseHeaderFieldRepr / (*Decoder).parseDynamicTableSizeUpdate (http2/hpack/hpack.go)",
+            "quotes": [
+              {
+                "quote": "This dynamic table size update MUST occur at the beginning of the first header block following the change to the dynamic table size.",
+                "section_id": "RFC 7541 \u00a74.2",
+                "source_id": "rfc:7541"
+              }
+            ],
+            "section_id": "RFC 7541 \u00a74.2"
+          }
+        ],
+        [],
+        [
+          {
+            "code_symbol": "(*hpack.Decoder).parseHeaderFieldRepr -> (*hpack.Decoder).parseDynamicTableSizeUpdate",
+            "quotes": [
+              {
+                "quote": "This dynamic table size update MUST occur at the beginning of the first header block following the change to the dynamic table size.",
+                "section_id": "4.2",
+                "source_id": "rfc:7541"
+              },
+              {
+                "quote": "case b&224 == 32:\n\t\t// 6.3 Dynamic Table Size Update\n\t\t// Top three bits are '001'.\n\t\t// http://http2.github.io/http2-spec/compression.html#rfc.section.6.3\n\t\treturn d.parseDynamicTableSizeUpdate()",
+                "section_id": "parseHeaderFieldRepr",
+                "source_id": "code:SG-02:http2/hpack/hpack.go"
+              },
+              {
+                "quote": "if size > uint64(d.dynTab.allowedMaxSize) {\n\t\treturn DecodingError{errors.New(\"dynamic table size update too large\")}\n\t}\n\td.dynTab.setMaxSize(uint32(size))",
+                "section_id": "parseDynamicTableSizeUpdate",
+                "source_id": "code:SG-02:http2/hpack/hpack.go"
+              }
+            ],
+            "section_id": "RFC 7541 \u00a74.2"
+          }
+        ]
+      ]
+    },
+    "SG-03": {
+      "runs": [
+        [
+          {
+            "code_symbol": "(*serverConn).processData",
+            "quotes": [
+              {
+                "quote": "return streamError(id, ErrCodeStreamClosed)",
+                "section_id": "RFC 7540 \u00a78.1.2.6",
+                "source_id": "code:SG-03:http2/server.go"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a78.1.2.6"
+          }
+        ],
+        [
+          {
+            "code_symbol": "(*serverConn).processData",
+            "quotes": [
+              {
+                "quote": "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths that form the body.",
+                "section_id": "RFC 7540 \u00a78.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "if st.declBodyBytes != -1 && st.bodyBytes+int64(len(data)) > st.declBodyBytes {\n\t\tst.body.CloseWithError(fmt.Errorf(\"sender tried to send more than declared Content-Length of %d bytes\", st.declBodyBytes))\n\t\treturn streamError(id, ErrCodeStreamClosed)\n\t}",
+                "section_id": "SG-03:http2/server.go",
+                "source_id": "code:SG-03:http2/server.go"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a78.1.2.6"
+          },
+          {
+            "code_symbol": "(*stream).endStream",
+            "quotes": [
+              {
+                "quote": "Malformed requests or responses that are detected MUST be treated as a stream error (Section 5.4.2) of type PROTOCOL_ERROR.",
+                "section_id": "RFC 7540 \u00a78.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "if st.declBodyBytes != -1 && st.declBodyBytes != st.bodyBytes {\n\t\tst.body.CloseWithError(fmt.Errorf(\"request declared a Content-Length of %d but only wrote %d bytes\",\n\t\t\tst.declBodyBytes, st.bodyBytes))\n\t} else {",
+                "section_id": "SG-03:http2/server.go",
+                "source_id": "code:SG-03:http2/server.go"
+              },
+              {
+                "quote": "if f.StreamEnded() {\n\t\tst.endStream()\n\t}\n\treturn nil",
+                "section_id": "SG-03:http2/server.go",
+                "source_id": "code:SG-03:http2/server.go"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a78.1.2.6"
+          },
+          {
+            "code_symbol": "(*clientConnReadLoop).endStream",
+            "quotes": [
+              {
+                "quote": "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths that form the body.",
+                "section_id": "RFC 7540 \u00a78.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "func (rl *clientConnReadLoop) endStream(cs *clientStream) {\n\t// TODO: check that any declared content-length matches, like\n\t// server.go's (*stream).endStream method.\n\trl.endStreamError(cs, nil)\n}",
+                "section_id": "SG-03:http2/transport.go",
+                "source_id": "code:SG-03:http2/transport.go"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a78.1.2.6"
+          },
+          {
+            "code_symbol": "transportResponseBody.Read",
+            "quotes": [
+              {
+                "quote": "Malformed requests or responses that are detected MUST be treated as a stream error (Section 5.4.2) of type PROTOCOL_ERROR.",
+                "section_id": "RFC 7540 \u00a78.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "if err == io.EOF && cs.bytesRemain > 0 {\n\t\t\terr = io.ErrUnexpectedEOF\n\t\t\tcs.readErr = err\n\t\t\treturn n, err\n\t\t}",
+                "section_id": "SG-03:http2/transport.go",
+                "source_id": "code:SG-03:http2/transport.go"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a78.1.2.6"
+          },
+          {
+            "code_symbol": "(*clientConnReadLoop).endStream",
+            "quotes": [
+              {
+                "quote": "Clients MUST NOT accept a malformed response.",
+                "section_id": "RFC 7540 \u00a78.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "rl.endStreamError(cs, nil)",
+                "section_id": "SG-03:http2/transport.go",
+                "source_id": "code:SG-03:http2/transport.go"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a78.1.2.6"
+          }
+        ],
+        [
+          {
+            "code_symbol": "(*serverConn).processData",
+            "quotes": [
+              {
+                "quote": "// Sender sending more than they'd declared?\nif st.declBodyBytes != -1 && st.bodyBytes+int64(len(data)) > st.declBodyBytes {\n\tst.body.CloseWithError(fmt.Errorf(\"sender tried to send more than declared Content-Length of %d bytes\", st.declBodyBytes))\n\treturn streamError(id, ErrCodeStreamClosed)\n}",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "code:SG-03:http2/server.go"
+              },
+              {
+                "quote": "Malformed requests or responses that are detected MUST be treated as a stream error (Section 5.4.2) of type PROTOCOL_ERROR.",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "rfc:7540"
+              }
+            ],
+            "section_id": "RFC7540-8.1.2.6"
+          },
+          {
+            "code_symbol": "(*stream).endStream",
+            "quotes": [
+              {
+                "quote": "if st.declBodyBytes != -1 && st.declBodyBytes != st.bodyBytes {\n\tst.body.CloseWithError(fmt.Errorf(\"request declared a Content-Length of %d but only wrote %d bytes\",\n\t\tst.declBodyBytes, st.bodyBytes))\n} else {",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "code:SG-03:http2/server.go"
+              },
+              {
+                "quote": "Malformed requests or responses that are detected MUST be treated as a stream error (Section 5.4.2) of type PROTOCOL_ERROR.",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "rfc:7540"
+              }
+            ],
+            "section_id": "RFC7540-8.1.2.6"
+          },
+          {
+            "code_symbol": "(*serverConn).newWriterAndRequest",
+            "quotes": [
+              {
+                "quote": "bodyOpen := !f.StreamEnded()\nif rp.method == \"HEAD\" && bodyOpen {\n\t// HEAD requests can't have bodies\n\treturn nil, nil, streamError(f.StreamID, ErrCodeProtocol)\n}\n\nrp.header = make(http.Header)\nfor _, hf := range f.RegularFields() {\n\trp.header.Add(sc.canonicalHeader(hf.Name), hf.Value)\n}\nif rp.authority == \"\" {\n\trp.authority = rp.header.Get(\"Host\")\n}\n\nrw, req, err := sc.newWriterAndRequestNoBody(st, rp)\nif err != nil {\n\treturn nil, nil, err\n}\nif bodyOpen {\n\tif vv, ok := rp.header[\"Content-Length\"]; ok {\n\t\treq.ContentLength, _ = strconv.ParseInt(vv[0], 10, 64)\n\t} else {\n\t\treq.ContentLength = -1\n\t}",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "code:SG-03:http2/server.go"
+              },
+              {
+                "quote": "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths that form the body.",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "rfc:7540"
+              }
+            ],
+            "section_id": "RFC7540-8.1.2.6"
+          },
+          {
+            "code_symbol": "(*clientConnReadLoop).endStream",
+            "quotes": [
+              {
+                "quote": "// TODO: check that any declared content-length matches, like\n// server.go's (*stream).endStream method.\nrl.endStreamError(cs, nil)",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "code:SG-03:http2/transport.go"
+              },
+              {
+                "quote": "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths that form the body.",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "Malformed requests or responses that are detected MUST be treated as a stream error (Section 5.4.2) of type PROTOCOL_ERROR.",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "rfc:7540"
+              }
+            ],
+            "section_id": "RFC7540-8.1.2.6"
+          },
+          {
+            "code_symbol": "transportResponseBody.Read",
+            "quotes": [
+              {
+                "quote": "if err == io.EOF && cs.bytesRemain > 0 {\n\terr = io.ErrUnexpectedEOF\n\tcs.readErr = err\n\treturn n, err\n}",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "code:SG-03:http2/transport.go"
+              },
+              {
+                "quote": "Malformed requests or responses that are detected MUST be treated as a stream error (Section 5.4.2) of type PROTOCOL_ERROR.",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "rfc:7540"
+              }
+            ],
+            "section_id": "RFC7540-8.1.2.6"
+          },
+          {
+            "code_symbol": "(*clientConnReadLoop).handleResponse",
+            "quotes": [
+              {
+                "quote": "if streamEnded || isHead {\n\tres.Body = noBody\n\treturn res, nil\n}",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "code:SG-03:http2/transport.go"
+              },
+              {
+                "quote": "Clients MUST NOT accept a malformed response.",
+                "section_id": "RFC7540-8.1.2.6",
+                "source_id": "rfc:7540"
+              }
+            ],
+            "section_id": "RFC7540-8.1.2.6"
+          }
+        ]
+      ]
+    },
+    "SG-04": {
+      "runs": [
+        [
+          {
+            "code_symbol": "(*flow).add",
+            "quotes": [
+              {
+                "quote": "remain := (1<<31 - 1) - f.n",
+                "section_id": "RFC 7540 \u00a76.9.2",
+                "source_id": "code:SG-04:http2/flow.go"
+              },
+              {
+                "quote": "A sender MUST track the negative flow-control window and MUST NOT send new flow-controlled frames until it receives WINDOW_UPDATE frames that cause the flow-control window to become positive.",
+                "section_id": "RFC 7540 \u00a76.9.2",
+                "source_id": "rfc:7540"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a76.9.2"
+          }
+        ],
+        [
+          {
+            "code_symbol": "(*flow).add in http2/flow.go (reached from (*serverConn).processWindowUpdate and (*clientConnReadLoop).processWindowUpdate)",
+            "quotes": [
+              {
+                "quote": "A sender MUST track the negative flow-control window and MUST NOT send new flow-controlled frames until it receives WINDOW_UPDATE frames that cause the flow-control window to become positive.",
+                "section_id": "RFC7540 \u00a76.9.2 (same text in RFC9113 \u00a76.9.2)",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "remain := (1<<31 - 1) - f.n\n\tif n > remain {\n\t\treturn false\n\t}\n\tf.n += n",
+                "section_id": "RFC7540 \u00a76.9.2",
+                "source_id": "code:SG-04:http2/flow.go"
+              },
+              {
+                "quote": "if !st.flow.add(int32(f.Increment)) {\n\t\t\treturn streamError(f.StreamID, ErrCodeFlowControl)\n\t\t}",
+                "section_id": "RFC7540 \u00a76.9.2",
+                "source_id": "code:SG-04:http2/server.go"
+              },
+              {
+                "quote": "if !fl.add(int32(f.Increment)) {\n\t\treturn ConnectionError(ErrCodeFlowControl)\n\t}",
+                "section_id": "RFC7540 \u00a76.9.2",
+                "source_id": "code:SG-04:http2/transport.go"
+              }
+            ],
+            "section_id": "RFC7540 \u00a76.9.2"
+          },
+          {
+            "code_symbol": "(*clientConnReadLoop).processSettings in http2/transport.go",
+            "quotes": [
+              {
+                "quote": "An endpoint MUST treat a change to SETTINGS_INITIAL_WINDOW_SIZE that causes any flow-control window to exceed the maximum size as a connection error (Section 5.4.1) of type FLOW_CONTROL_ERROR.",
+                "section_id": "RFC7540 \u00a76.9.2 (same text in RFC9113 \u00a76.9.2)",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "delta := int32(s.Val) - int32(cc.initialWindowSize)\n\t\t\tfor _, cs := range cc.streams {\n\t\t\t\tcs.flow.add(delta)\n\t\t\t}",
+                "section_id": "RFC7540 \u00a76.9.2",
+                "source_id": "code:SG-04:http2/transport.go"
+              },
+              {
+                "quote": "if !st.flow.add(growth) {\n\t\t\t// 6.9.2 Initial Flow Control Window Size\n\t\t\t// \"An endpoint MUST treat a change to\n\t\t\t// SETTINGS_INITIAL_WINDOW_SIZE that causes any flow\n\t\t\t// control window to exceed the maximum size as a\n\t\t\t// connection error (Section 5.4.1) of type\n\t\t\t// FLOW_CONTROL_ERROR.\"\n\t\t\treturn ConnectionError(ErrCodeFlowControl)\n\t\t}",
+                "section_id": "RFC7540 \u00a76.9.2",
+                "source_id": "code:SG-04:http2/server.go"
+              }
+            ],
+            "section_id": "RFC7540 \u00a76.9.2"
+          }
+        ],
+        [
+          {
+            "code_symbol": "http2/flow.go: (*flow).add",
+            "quotes": [
+              {
+                "quote": "A change to SETTINGS_INITIAL_WINDOW_SIZE can cause the available space in a flow-control window to become negative.  A sender MUST track the negative flow-control window and MUST NOT send new flow-controlled frames until it receives WINDOW_UPDATE frames that cause the flow-control window to become positive.",
+                "section_id": "RFC 7540 \u00a76.9.2",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "the client retains a negative flow-control window until WINDOW_UPDATE frames restore the window to being positive, after which the client can resume sending.",
+                "section_id": "RFC 7540 \u00a76.9.2",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "func (f *flow) add(n int32) bool {\n\tremain := (1<<31 - 1) - f.n\n\tif n > remain {\n\t\treturn false\n\t}\n\tf.n += n\n\treturn true\n}",
+                "section_id": "",
+                "source_id": "code:SG-04:http2/flow.go"
+              },
+              {
+                "quote": "\tif !fl.add(int32(f.Increment)) {\n\t\treturn ConnectionError(ErrCodeFlowControl)\n\t}",
+                "section_id": "RFC 7540 \u00a76.9.2",
+                "source_id": "code:SG-04:http2/transport.go"
+              },
+              {
+                "quote": "\t\tif !st.flow.add(int32(f.Increment)) {\n\t\t\treturn streamError(f.StreamID, ErrCodeFlowControl)\n\t\t}",
+                "section_id": "RFC 7540 \u00a76.9.2",
+                "source_id": "code:SG-04:http2/server.go"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a76.9.2"
+          },
+          {
+            "code_symbol": "http2/transport.go: (*clientConnReadLoop).processSettings (SettingInitialWindowSize)",
+            "quotes": [
+              {
+                "quote": "When the value of SETTINGS_INITIAL_WINDOW_SIZE changes, a receiver MUST adjust the size of all stream flow-control windows that it maintains by the difference between the new value and the old value.",
+                "section_id": "RFC 7540 \u00a76.9.2",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "An endpoint MUST treat a change to SETTINGS_INITIAL_WINDOW_SIZE that causes any flow-control window to exceed the maximum size as a connection error (Section 5.4.1) of type FLOW_CONTROL_ERROR.",
+                "section_id": "RFC 7540 \u00a76.9.2",
+                "source_id": "rfc:7540"
+              },
+              {
+                "quote": "\t\t\tdelta := int32(s.Val) - int32(cc.initialWindowSize)\n\t\t\tfor _, cs := range cc.streams {\n\t\t\t\tcs.flow.add(delta)\n\t\t\t}\n\t\t\tcc.cond.Broadcast()\n\n\t\t\tcc.initialWindowSize = s.Val",
+                "section_id": "",
+                "source_id": "code:SG-04:http2/transport.go"
+              }
+            ],
+            "section_id": "RFC 7540 \u00a76.9.2"
+          }
+        ]
+      ]
+    }
+  }
+}

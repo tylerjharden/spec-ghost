@@ -9,7 +9,7 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 
-MODEL = "subq-savant-1.4"
+MODEL = "subq-savant-latest"
 REASONING_EFFORT = "high"
 MAX_TOKENS = 64000
 DEADLINE_S = 1800.0
