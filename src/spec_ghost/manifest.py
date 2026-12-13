@@ -11,6 +11,25 @@ QUESTION = (
     "List every normative requirement this implementation fails to enforce. "
     "Cite the section identifier, the code symbol, and a verbatim quote from the provided sources."
 )
+
+
+def case_question(
+    case_id: str,
+    repo: str,
+    revision: str,
+    rfc: int,
+    section: str,
+    clause: str,
+) -> str:
+    focus = " ".join(clause.split())
+    return (
+        f"Case {case_id}. Repository {repo}, revision {revision}. "
+        f"Clause under test: RFC {rfc} section {section}. "
+        f"{focus} "
+        f"{QUESTION}"
+    )
+
+
 SPEC_COMMIT = "rfc-editor"
 _CODE_SUFFIXES = {".go", ".rs", ".toml"}
 _EXCLUDED_KEYS = {
@@ -116,15 +135,19 @@ def _case(
     )
     pre_fix = _require_sha(target.get("pre_fix_commit_sha"), "pre_fix_commit_sha")
     code = _code_docs(root, case_id, pre_fix)
+    symbol = _symbol(target)
+    repo = _require_text(target.get("repo"), "repo")
+    clause_text = _require_text(primary.get("text"), "text")
+    question = case_question(case_id, repo, pre_fix, primary_rfc, section, clause_text)
     defect = Defect(
         defect_id=case_id,
         kind="conformance",
         section_id=section,
-        code_symbol=_symbol(target),
+        code_symbol=symbol,
     )
     case = Case(
         case_id=case_id,
-        question=QUESTION,
+        question=question,
         spec=spec,
         code=code,
         forbidden=forbidden,
@@ -134,7 +157,7 @@ def _case(
         snapshot_sha=pre_fix,
     )
     for span in forbidden:
-        if span.text and span.text in QUESTION:
+        if span.text and span.text in question:
             raise DatasetError("question contains excluded text")
     return case, bool(code)
 

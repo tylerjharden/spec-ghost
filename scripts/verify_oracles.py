@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -152,6 +153,123 @@ def verify_sg01(work: Path, pre_fix: str, fix: str, timeout: int) -> dict[str, o
     return row
 
 
+_GO_CASES = {
+    "SG-02": {
+        "package": "golang.org/x/net/http2/hpack",
+        "run": "^TestDynamicSizeUpdate$",
+        "paths": ["http2/hpack/hpack_test.go"],
+    },
+    "SG-03": {
+        "package": "golang.org/x/net/http2",
+        "run": "^TestServer_Rejects_TooSmall$",
+        "paths": ["http2/server_test.go"],
+    },
+    "SG-04": {
+        "package": "golang.org/x/net/http2",
+        "run": "^TestFlowAddOverflow$",
+        "paths": ["http2/flow_test.go"],
+    },
+}
+_NET_URL = "https://github.com/golang/net.git"
+_TEXT_URL = "https://github.com/golang/text.git"
+_TEXT_REF = "v0.3.0"
+
+
+def _go_test(gopath: Path, package: str, run: str, timeout: int) -> subprocess.CompletedProcess[str]:
+    env = os.environ.copy()
+    env["GO111MODULE"] = "off"
+    env["GOPATH"] = str(gopath)
+    env.pop("GOFLAGS", None)
+    return subprocess.run(
+        ["go", "test", "-count=1", "-timeout", f"{timeout}s", "-run", run, package],
+        cwd=gopath,
+        env=env,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        timeout=timeout + 30,
+        check=False,
+    )
+
+
+def _link(source: Path, dest: Path) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.is_symlink() or dest.exists():
+        return
+    dest.symlink_to(source)
+
+
+def verify_go(target: dict[str, object], work: Path, timeout: int) -> dict[str, object]:
+    identifier = str(target.get("id"))
+    spec = _GO_CASES[identifier]
+    pre_fix = str(target.get("pre_fix_commit_sha"))
+    fix = str(target.get("fix_commit_sha"))
+    oracle = f"GO111MODULE=off go test -count=1 -run {spec['run']} {spec['package']}"
+    if not _which("go") or not _which("git"):
+        missing = "go" if not _which("go") else "git"
+        return {"id": identifier, "flip": "SKIPPED", "reason": f"{missing} is not installed", "oracle": oracle}
+    repo = work / "net"
+    if not (repo / ".git").exists():
+        clone = _run(["git", "clone", "--filter=blob:none", _NET_URL, str(repo)], work, timeout)
+        if clone.returncode != 0:
+            return {"id": identifier, "flip": "SKIPPED", "reason": "git clone of golang/net failed", "oracle": oracle}
+    text = work / "text"
+    if not (text / ".git").exists():
+        clone = _run(
+            ["git", "clone", "--depth", "1", "--branch", _TEXT_REF, _TEXT_URL, str(text)],
+            work,
+            timeout,
+        )
+        if clone.returncode != 0:
+            return {"id": identifier, "flip": "SKIPPED", "reason": "git clone of golang/text failed", "oracle": oracle}
+    checkout = _run(["git", "checkout", "--force", pre_fix], repo, timeout)
+    if checkout.returncode != 0:
+        fetch = _run(["git", "fetch", "--depth", "1", "origin", pre_fix, fix], repo, timeout)
+        checkout = _run(["git", "checkout", "--force", pre_fix], repo, timeout)
+        if fetch.returncode != 0 or checkout.returncode != 0:
+            return {
+                "id": identifier,
+                "flip": "SKIPPED",
+                "reason": "could not check out the pre-fix revision",
+                "oracle": oracle,
+            }
+    planted = _run(["git", "checkout", fix, "--", *spec["paths"]], repo, timeout)
+    if planted.returncode != 0:
+        return {
+            "id": identifier,
+            "flip": "SKIPPED",
+            "reason": "could not read the regression test from the fix revision",
+            "oracle": oracle,
+        }
+    gopath = work / "gopath"
+    _link(repo, gopath / "src" / "golang.org" / "x" / "net")
+    _link(text, gopath / "src" / "golang.org" / "x" / "text")
+    before = _go_test(gopath, spec["package"], spec["run"], timeout)
+    after_checkout = _run(["git", "checkout", "--force", fix], repo, timeout)
+    if after_checkout.returncode != 0:
+        return {
+            "id": identifier,
+            "flip": "INCONCLUSIVE",
+            "pre_fix_exit": before.returncode,
+            "reason": "could not check out the fix revision",
+            "oracle": oracle,
+        }
+    after = _go_test(gopath, spec["package"], spec["run"], timeout)
+    log = before.stdout + "\n" + after.stdout
+    status = classify_run(before.returncode, after.returncode, log)
+    row: dict[str, object] = {
+        "id": identifier,
+        "flip": status,
+        "pre_fix_exit": before.returncode,
+        "fix_exit": after.returncode,
+        "oracle": oracle,
+        "log_excerpt": log[-2000:],
+    }
+    if status == "INCONCLUSIVE":
+        row["reason"] = "the test binary did not run, so this is not a clean flip"
+    return row
+
+
 def verify_h2spec(target: dict[str, object], timeout: int) -> dict[str, object]:
     identifier = target.get("id")
     clause_ids = target.get("expected_failing_clause_ids")
@@ -183,7 +301,9 @@ def build_report(dataset_dir: Path, work: Path, execute: str, timeout: int) -> d
             rows.append(
                 verify_sg01(work, target["pre_fix_commit_sha"], target["fix_commit_sha"], timeout)
             )
-        elif execute == "all" or (execute == "auto" and not _which("h2spec")):
+        elif case_id in _GO_CASES and execute in {"auto", "all", case_id}:
+            rows.append(verify_go(target, work, timeout))
+        elif execute == "all":
             rows.append(verify_h2spec(target, timeout))
         else:
             rows.append(
@@ -229,7 +349,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.self_test:
         return _self_test()
-    report = build_report(Path(args.dataset), Path(args.work), args.execute, args.timeout)
+    work = Path(args.work)
+    work.mkdir(parents=True, exist_ok=True)
+    report = build_report(Path(args.dataset), work, args.execute, args.timeout)
     destination = Path(args.report)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")

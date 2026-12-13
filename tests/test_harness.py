@@ -11,6 +11,7 @@ import pytest
 import jsonschema
 
 from spec_ghost.harness import run_benchmark
+from spec_ghost.subq import Completion
 from spec_ghost.types import DatasetError
 
 DATASET = Path("benchmark/datasets")
@@ -45,10 +46,17 @@ def test_pack_only_keeps_fix_commits_out_of_prompts(tmp_path: Path):
         record = json.loads(raw.read_text(encoding="utf-8"))
         assert record["leakage_check"] == "PASS"
         assert record["status"] == "not_called"
-        assert record["code_attached"] is False
+        assert record["code_attached"] is True
     assert "d4a37fcac2c382746b6ff3509d8bd5871235ab37" not in Path(
         tmp_path / "out" / "summary.json"
     ).read_text(encoding="utf-8")
+
+
+def _offline_env() -> dict[str, str]:
+    env = os.environ.copy()
+    env.pop("SPECGHOST_ALLOW_LIVE", None)
+    env.pop("SUBQ_API_KEY", None)
+    return env
 
 
 def test_cli_refuses_live_calls():
@@ -57,13 +65,14 @@ def test_cli_refuses_live_calls():
         check=False,
         capture_output=True,
         text=True,
+        env=_offline_env(),
     )
     assert completed.returncode != 0
     assert "Savant" in completed.stderr
 
 
-def test_cli_refuses_live_calls_when_the_override_is_set():
-    env = os.environ.copy()
+def test_cli_refuses_live_calls_without_an_api_key():
+    env = _offline_env()
     env["SPECGHOST_ALLOW_LIVE"] = "1"
     completed = subprocess.run(
         [sys.executable, "-m", "spec_ghost.harness", "--live"],
@@ -73,7 +82,26 @@ def test_cli_refuses_live_calls_when_the_override_is_set():
         env=env,
     )
     assert completed.returncode != 0
-    assert "not enabled" in completed.stderr
+    assert "SUBQ_API_KEY" in completed.stderr
+
+
+class _RecordingClient:
+    def __init__(self) -> None:
+        self.prompts: list[str] = []
+
+    def complete(self, prompt: str, input_tokens: int) -> Completion:
+        assert input_tokens > 0
+        self.prompts.append(prompt)
+        return Completion(content='{"findings":[]}', reasoning="")
+
+
+def test_live_client_scores_every_requested_run(tmp_path: Path):
+    client = _RecordingClient()
+    summary = run_benchmark(DATASET, tmp_path / "out", runs=1, client=client)
+    jsonschema.validate(summary, SCHEMA)
+    assert summary["corpus_status"] == "ready"
+    assert len(client.prompts) == 8
+    assert len(set(client.prompts)) == 8
 
 
 def _complete_answers(runs: int = 1) -> dict[str, object]:

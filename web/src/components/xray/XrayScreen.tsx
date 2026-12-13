@@ -359,7 +359,7 @@ export function XrayScreen({ summary }: { summary: Summary }) {
         <div className="hdr">
           <div>
             <div className="idx">
-              <i>01</i> X-ray · {CASES.length} locked defects · snapshots not attached
+              <i>01</i> X-ray · {CASES.length} locked defects · pre-fix snapshots attached
             </div>
             <h1 className="disp">
               RFC {item.rfc} says <em>{item.keyword}</em>.<br />

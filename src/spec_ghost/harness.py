@@ -8,8 +8,9 @@ from pathlib import Path
 
 from spec_ghost.manifest import LoadedDataset, load_manifest
 from spec_ghost.packer import pack_case, pack_passages
-from spec_ghost.rag_baseline import LexicalReranker, Reranker, retrieve
+from spec_ghost.rag_baseline import FastEmbedReranker, LexicalReranker, Reranker, retrieve
 from spec_ghost.scorer import FULL_MODEL, RERANKER_MODEL, RunResult, score_summary
+from spec_ghost.subq import Client, live_client
 from spec_ghost.types import Arm, Case, Finding, PackedContext, findings_from_json
 
 
@@ -25,9 +26,12 @@ def run_benchmark(
     reranker: Reranker | None = None,
     answers: Mapping[str, object] | None = None,
     oracle_report: str | Path | None = None,
+    client: Client | None = None,
 ) -> dict[str, object]:
     if runs < 1:
         raise ValueError("runs must be at least 1")
+    if client is not None and answers is not None:
+        raise ValueError("pass a client or an answers file, not both")
     loaded = load_manifest(dataset_dir)
     blocked = _blocked_cases(oracle_report)
     cases = tuple(case for case in loaded.cases if case.case_id not in blocked)
@@ -47,7 +51,10 @@ def run_benchmark(
                     f"{case.case_id} {arm.value} leakage_check {packed.leakage_check}"
                 )
             for index in range(runs):
-                findings = _findings(answers, arm, case.case_id, index)
+                if client is not None:
+                    findings = _live_findings(client, packed)
+                else:
+                    findings = _findings(answers, arm, case.case_id, index)
                 record = _record(arm, index, case, packed, loaded, findings, provenance)
                 stem = f"{arm.value}-run{index}-{case.case_id}"
                 (prompts / f"{stem}.txt").write_text(packed.prompt, encoding="utf-8")
@@ -121,6 +128,22 @@ def _pack_arm(
                     passages.append((by_id[source_id], text))
         return pack_passages(case, tuple(passages)), provenance
     raise ValueError(f"unknown arm {arm}")
+
+
+def _live_findings(client: Client, packed: PackedContext) -> tuple[Finding, ...]:
+    completion = client.complete(packed.prompt, packed.prompt_tokens)
+    payload = json.loads(completion.content)
+    return findings_from_json(payload)
+
+
+def _require_live() -> Client:
+    if os.environ.get("SPECGHOST_ALLOW_LIVE") != "1":
+        raise SystemExit(
+            "Refusing to call Savant. Set SPECGHOST_ALLOW_LIVE=1 to run n=3 from this machine."
+        )
+    if os.environ.get("SUBQ_API_KEY", "").strip() == "":
+        raise SystemExit("SUBQ_API_KEY is required when SPECGHOST_ALLOW_LIVE=1.")
+    return live_client()
 
 
 def _findings(
@@ -211,12 +234,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--oracle-report")
     parser.add_argument("--live", action="store_true")
     args = parser.parse_args(argv)
-    if args.live:
-        if os.environ.get("SPECGHOST_ALLOW_LIVE") != "1":
-            raise SystemExit(
-                "Refusing to call Savant. Live n=3 runs stay off this machine."
-            )
-        raise SystemExit("Live Savant calls are not enabled in this build.")
+    if args.live and args.answers:
+        raise SystemExit("--live reads answers from Savant, so do not pass --answers.")
+    client = _require_live() if args.live else None
+    reranker = FastEmbedReranker() if args.live else None
     arms = tuple(Arm(value) for value in args.arm) if args.arm else (Arm.FULL, Arm.FAIR_RAG)
     answers = None
     if args.answers:
@@ -226,8 +247,10 @@ def main(argv: list[str] | None = None) -> int:
         args.output,
         arms=arms,
         runs=args.runs,
+        reranker=reranker,
         answers=answers,
         oracle_report=args.oracle_report,
+        client=client,
     )
     print(
         json.dumps(

@@ -1,5 +1,13 @@
 import benchmark from "../web/src/data/benchmark.json" with { type: "json" };
 
+export function analyzeBody(summary) {
+  return {
+    schema_version: summary.schema_version,
+    corpus_status: summary.corpus_status,
+    result: summary.corpus_status === "ready" ? "present" : "absent",
+  };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -7,11 +15,7 @@ export default {
       if (request.method !== "POST") {
         return new Response("method not allowed", { status: 405 });
       }
-      return Response.json({
-        schema_version: benchmark.schema_version,
-        corpus_status: benchmark.corpus_status,
-        result: benchmark.corpus_status === "ready" ? "present" : "absent",
-      });
+      return Response.json(analyzeBody(benchmark));
     }
     return env.ASSETS.fetch(request);
   },
