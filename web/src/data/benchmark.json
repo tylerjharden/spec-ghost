@@ -1,13 +1,445 @@
 {
-  "schema_version": 1,
-  "corpus_status": "pending",
-  "arms": [],
-  "runs_per_arm": 0,
+  "arms": [
+    "full",
+    "fair_rag"
+  ],
+  "cases": [
+    {
+      "case_id": "SG-01",
+      "commit_shas": [
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32"
+      ],
+      "fair_rag": "missed",
+      "spec_id": "RFC9113"
+    },
+    {
+      "case_id": "SG-02",
+      "commit_shas": [
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b"
+      ],
+      "fair_rag": "caught",
+      "spec_id": "RFC7541"
+    },
+    {
+      "case_id": "SG-03",
+      "commit_shas": [
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e"
+      ],
+      "fair_rag": "missed",
+      "spec_id": "RFC7540"
+    },
+    {
+      "case_id": "SG-04",
+      "commit_shas": [
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992"
+      ],
+      "fair_rag": "missed",
+      "spec_id": "RFC7540"
+    }
+  ],
+  "comparison": {
+    "fair_rag_only": 1,
+    "full_only": 8,
+    "mcnemar_p": 0.0390625,
+    "pairs": 12,
+    "strict_id_match": {
+      "fair_rag_only": 0,
+      "full_only": 0,
+      "mcnemar_p": 1.0,
+      "pairs": 12
+    }
+  },
+  "corpus_status": "ready",
   "models": {
-    "full": "subq-savant-1.4",
+    "full": "subq-savant-latest",
     "reranker": "BAAI/bge-reranker-base"
   },
-  "cases": [],
-  "scores": {},
-  "comparison": null
+  "runs_per_arm": 3,
+  "schema_version": 1,
+  "scores": {
+    "fair_rag": {
+      "citation_match": {
+        "ci95": [
+          0.0,
+          0.11025539546043596
+        ],
+        "estimate": 0.0,
+        "k": 0,
+        "n": 31
+      },
+      "precision": {
+        "ci95": [
+          0.19326031365875665,
+          0.6804886874504503
+        ],
+        "estimate": 0.4166666666666667,
+        "k": 5,
+        "n": 12
+      },
+      "quote_any_source": {
+        "ci95": [
+          0.37772167637354503,
+          0.7083826401947998
+        ],
+        "estimate": 0.5483870967741935,
+        "k": 17,
+        "n": 31
+      },
+      "quote_declared": {
+        "ci95": [
+          0.37772167637354503,
+          0.7083826401947998
+        ],
+        "estimate": 0.5483870967741935,
+        "k": 17,
+        "n": 31
+      },
+      "quote_null": {
+        "ci95": [
+          0.29161735980520015,
+          0.6222783236264549
+        ],
+        "estimate": 0.45161290322580644,
+        "k": 14,
+        "n": 31
+      },
+      "recall": {
+        "ci95": [
+          0.13812009109121315,
+          0.6093779111272004
+        ],
+        "estimate": 0.3333333333333333,
+        "k": 4,
+        "n": 12
+      },
+      "strict_id_match": {
+        "precision": {
+          "ci95": [
+            0.0,
+            0.24249400665524085
+          ],
+          "estimate": 0.0,
+          "k": 0,
+          "n": 12
+        },
+        "recall": {
+          "ci95": [
+            0.0,
+            0.24249400665524085
+          ],
+          "estimate": 0.0,
+          "k": 0,
+          "n": 12
+        }
+      }
+    },
+    "full": {
+      "citation_match": {
+        "ci95": [
+          0.0,
+          0.06528490111708637
+        ],
+        "estimate": 0.0,
+        "k": 0,
+        "n": 55
+      },
+      "precision": {
+        "ci95": [
+          0.4087865377511576,
+          0.7924898863143551
+        ],
+        "estimate": 0.6190476190476191,
+        "k": 13,
+        "n": 21
+      },
+      "quote_any_source": {
+        "ci95": [
+          0.3469309836131932,
+          0.6020845564477388
+        ],
+        "estimate": 0.4727272727272727,
+        "k": 26,
+        "n": 55
+      },
+      "quote_declared": {
+        "ci95": [
+          0.3469309836131932,
+          0.6020845564477388
+        ],
+        "estimate": 0.4727272727272727,
+        "k": 26,
+        "n": 55
+      },
+      "quote_null": {
+        "ci95": [
+          0.3979154435522611,
+          0.6530690163868067
+        ],
+        "estimate": 0.5272727272727272,
+        "k": 29,
+        "n": 55
+      },
+      "recall": {
+        "ci95": [
+          0.646120088858883,
+          0.9851349055950829
+        ],
+        "estimate": 0.9166666666666666,
+        "k": 11,
+        "n": 12
+      },
+      "strict_id_match": {
+        "precision": {
+          "ci95": [
+            0.0,
+            0.154639018924847
+          ],
+          "estimate": 0.0,
+          "k": 0,
+          "n": 21
+        },
+        "recall": {
+          "ci95": [
+            0.0,
+            0.24249400665524085
+          ],
+          "estimate": 0.0,
+          "k": 0,
+          "n": 12
+        }
+      }
+    }
+  }
 }

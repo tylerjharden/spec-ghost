@@ -13,7 +13,7 @@ The scored corpus is four public HTTP/2 defects. Each one has a pre-fix revision
 | `manifest.py` | Loads `benchmark/datasets/specghost-dataset.json` and the core RFC texts. |
 | `packer.py` | Builds the model prompt and records source id, revision, SHA-256, and token count. |
 | `rag_baseline.py` | Splits normative sections, ranks them with BM25, then reranks. |
-| `scorer.py` | Scores exact defect matches, citations, and verbatim quotes. |
+| `scorer.py` | Scores defect matches (primary rule and strict id match), citations, and verbatim quotes. |
 | `subq.py` | Savant client. Tests inject the transport. This repository does not call the API. |
 | `harness.py` | Writes prompts, raw JSON, and `benchmark/cached/summary.json`. |
 
@@ -45,7 +45,36 @@ Fix SHAs, fix references, bug notes, upstream discussion, and errata corrections
 
 Token counts use tiktoken `cl100k_base`. The id is stored on every pack. It is the counter for this benchmark, not a claim about the serving tokenizer.
 
-The scorer matches a defect only when both `section_id` and `code_symbol` are exact. A quote counts as declared when it is a verbatim substring of the cited source, and as any-source when it is a verbatim substring of any packed source. Empty quotes are null. Recall and precision use 95% Clopper-Pearson intervals. Paired runs use an exact McNemar test.
+The primary match rule is revision 2. A finding hits a gold defect when it is a strict id match, or when all four of these hold:
+
+1. Section. The finding's `section_id`, normalized, equals the gold `section_id`. Normalization lowercases, removes RFC number tokens, and keeps the first dotted number, so `RFC 9113 §6.8` and `RFC7541-4.2` become `6.8` and `4.2`. `6.8.1` is not `6.8`.
+2. Code named. The `code_symbol` is not a statement that the code is absent, such as "not present" or "unavailable" (`ABSENT_CODE_PHRASES`).
+3. Code location. The lowercased `code_symbol` contains a phrase from the case's location set and none of its excluded phrases (`CODE_LOCATIONS`). Each set comes from the gold oracle record: the function the bug class and fix evidence name.
+4. Defect. The location phrase is exact, or the `code_symbol` and quote texts contain one phrase from every group in `PRIMARY_PHRASES`.
+
+| Case | Exact location | Other accepted location | Excluded | Phrase groups (one from each) |
+|---|---|---|---|---|
+| SG-01 | `goaway::load` | `go_away.rs`, `decode_frame` | `test` | `goaway` · `stream identifier`, `stream id`, `stream_id`, `streamid`, `0x0` |
+| SG-02 | `parsedynamictablesizeupdate` | `parseheaderfieldrepr` | `test`, `encoder` | `size update` · `beginning`, `first header block` |
+| SG-03 | `processdata` | `(*stream).endstream` | `test`, `transport`, `clientconn` | `content-length`, `content length` · `data frame`, `payload`, `malformed` |
+| SG-04 | `flow.add`, `flow).add` | none | `test` | `negative`, `overflow` · `window` |
+
+`tests/fixtures/primary-rule-cases.json` freezes the same sets with hand-written ideal and decoy answers. One decoy is `TestTransportReadHeadResponseWithBody`.
+
+Recall is one trial per gold defect per run. Precision counts unique (`section_id`, `code_symbol`) keys per run. A case's `fair_rag` pin is `caught` when the fair arm hits the defect in at least 2 of 3 runs.
+
+The strict id match rule requires an exact `section_id` and `code_symbol`. The gold `code_symbol` is the oracle id, such as `hpack/4.2/1`, and the prompt never asks for that format, so no answer can match it. The summary keeps it as the secondary column `strict_id_match`.
+
+A quote counts as declared when it is a verbatim substring of the cited source, and as any-source when it is a verbatim substring of any packed source. Empty quotes are null. Every proportion uses a 95% Wilson score interval. Paired runs use an exact McNemar test.
+
+### Scoring history
+
+Revision 1 was declared before scoring. It required the normalized section and the case's phrase groups, and it did not check code location. Applied to the live n=3 answers, it mis-scored SG-03 twice:
+
+- Fair RAG runs 1 and 2 named `TestTransportReadHeadResponseWithBody`, a client test about HEAD responses. Their quotes mention content-length, so revision 1 counted them as hits.
+- Full run 0 named `(*serverConn).processData` and quoted the `ErrCodeStreamClosed` return, which is the defect itself. It had no content-length phrase, so revision 1 counted it as a miss.
+
+The absent-code guard and revision 2 (code location and majority pins) were written after inspecting those answers. Revision 2 was applied once and is the published rule.
 
 `scripts/verify_oracles.py` runs the SG-01 cargo oracle and the SG-02, SG-03, and SG-04 Go unit tests. A target whose test fails at the pre-fix revision and passes at the fix is `PASS`. A target that fails at both, after the test binary actually ran, is `FAIL` and is left out of scoring when you pass `--oracle-report`. A missing toolchain, or a build that never starts the test, is `SKIPPED` or `INCONCLUSIVE`. Those are not treated as clean flips.
 
@@ -91,3 +120,14 @@ The published worker is [spec-ghost.exos.workers.dev](https://spec-ghost.exos.wo
 ```bash
 node --test deploy/analyze.test.mjs
 ```
+
+## Appendix: revision 1 results
+
+Same 24 answers, revision 1 rule, Wilson 95% intervals. Kept for the record and superseded by revision 2.
+
+| Arm | Recall | Precision |
+|---|---|---|
+| Full | 10/12, 0.833 [0.552, 0.953] | 15/21, 0.714 [0.500, 0.862] |
+| Fair RAG | 7/12, 0.583 [0.320, 0.807] | 7/12, 0.583 [0.320, 0.807] |
+
+McNemar exact: 4 pairs only Full hit, 1 only Fair RAG hit, p = 0.375. Pins (caught after one hit in three runs): caught for all four cases.

@@ -1,0 +1,349 @@
+{
+  "note": "Hand-written ideal and decoy answers for the primary match rule, revision 2. Written from the gold records, not copied from model answers.",
+  "gold": {
+    "SG-01": {
+      "section_id": "6.8",
+      "code_symbol": "read_goaway_stream_id_not_zero"
+    },
+    "SG-02": {
+      "section_id": "4.2",
+      "code_symbol": "hpack/4.2/1"
+    },
+    "SG-03": {
+      "section_id": "8.1.2.6",
+      "code_symbol": "http2/8.1.2.6/2"
+    },
+    "SG-04": {
+      "section_id": "6.9.2",
+      "code_symbol": "http2/6.9.2/2"
+    }
+  },
+  "locations": {
+    "SG-01": {
+      "exact": [
+        "goaway::load"
+      ],
+      "area": [
+        "goaway::load",
+        "go_away.rs",
+        "decode_frame"
+      ],
+      "excluded": [
+        "test"
+      ]
+    },
+    "SG-02": {
+      "exact": [
+        "parsedynamictablesizeupdate"
+      ],
+      "area": [
+        "parsedynamictablesizeupdate",
+        "parseheaderfieldrepr"
+      ],
+      "excluded": [
+        "test",
+        "encoder"
+      ]
+    },
+    "SG-03": {
+      "exact": [
+        "processdata"
+      ],
+      "area": [
+        "processdata",
+        "(*stream).endstream"
+      ],
+      "excluded": [
+        "test",
+        "transport",
+        "clientconn"
+      ]
+    },
+    "SG-04": {
+      "exact": [
+        "flow.add",
+        "flow).add"
+      ],
+      "area": [
+        "flow.add",
+        "flow).add"
+      ],
+      "excluded": [
+        "test"
+      ]
+    }
+  },
+  "ideal": [
+    {
+      "case_id": "SG-01",
+      "label": "exact location, clause quote",
+      "finding": {
+        "section_id": "RFC 9113 §6.8",
+        "code_symbol": "GoAway::load (src/frame/go_away.rs)",
+        "quotes": [
+          {
+            "source_id": "rfc:7540",
+            "section_id": "6.8",
+            "quote": "An endpoint MUST treat a GOAWAY frame with a stream identifier other than 0x0 as a connection error (Section 5.4.1) of type PROTOCOL_ERROR."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-01",
+      "label": "caller location with defect phrases",
+      "finding": {
+        "section_id": "RFC7540 6.8",
+        "code_symbol": "FramedRead::decode_frame",
+        "quotes": [
+          {
+            "source_id": "rfc:7540",
+            "section_id": "6.8",
+            "quote": "An endpoint MUST treat a GOAWAY frame with a stream identifier other than 0x0 as a connection error (Section 5.4.1) of type PROTOCOL_ERROR."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-02",
+      "label": "exact location, no quote",
+      "finding": {
+        "section_id": "RFC 7541 §4.2",
+        "code_symbol": "(*Decoder).parseDynamicTableSizeUpdate",
+        "quotes": []
+      }
+    },
+    {
+      "case_id": "SG-02",
+      "label": "dispatcher with defect phrases",
+      "finding": {
+        "section_id": "RFC7541-4.2",
+        "code_symbol": "(*Decoder).parseHeaderFieldRepr",
+        "quotes": [
+          {
+            "source_id": "rfc:7541",
+            "section_id": "4.2",
+            "quote": "This dynamic table size update MUST occur at the beginning of the first header block following the change to the dynamic table size."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-03",
+      "label": "exact location, code quote only",
+      "finding": {
+        "section_id": "RFC 7540 §8.1.2.6",
+        "code_symbol": "(*serverConn).processData",
+        "quotes": [
+          {
+            "source_id": "code:SG-03:http2/server.go",
+            "section_id": "",
+            "quote": "return streamError(id, ErrCodeStreamClosed)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-03",
+      "label": "server stream end with defect phrases",
+      "finding": {
+        "section_id": "RFC7540-8.1.2.6",
+        "code_symbol": "(*stream).endStream",
+        "quotes": [
+          {
+            "source_id": "rfc:7540",
+            "section_id": "8.1.2.6",
+            "quote": "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths that form the body."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-04",
+      "label": "exact location",
+      "finding": {
+        "section_id": "RFC 7540 §6.9.2",
+        "code_symbol": "(*flow).add in http2/flow.go",
+        "quotes": [
+          {
+            "source_id": "rfc:7540",
+            "section_id": "6.9.2",
+            "quote": "A sender MUST track the negative flow-control window and MUST NOT send new flow-controlled frames until it receives WINDOW_UPDATE frames that cause the flow-control window to become positive."
+          }
+        ]
+      }
+    }
+  ],
+  "decoy": [
+    {
+      "case_id": "SG-01",
+      "label": "other function with clause quote",
+      "finding": {
+        "section_id": "RFC 9113 §6.8",
+        "code_symbol": "h2::proto::connection::Connection::recv_frame",
+        "quotes": [
+          {
+            "source_id": "rfc:9113",
+            "section_id": "6.8",
+            "quote": "An endpoint MUST treat a GOAWAY frame with a stream identifier other than 0x0 as a connection error (Section 5.4.1) of type PROTOCOL_ERROR."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-01",
+      "label": "absent code",
+      "finding": {
+        "section_id": "RFC 9113 §6.8",
+        "code_symbol": "Unavailable: no source for GoAway::load at this revision",
+        "quotes": [
+          {
+            "source_id": "rfc:9113",
+            "section_id": "6.8",
+            "quote": "An endpoint MUST treat a GOAWAY frame with a stream identifier other than 0x0 as a connection error (Section 5.4.1) of type PROTOCOL_ERROR."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-01",
+      "label": "wrong section",
+      "finding": {
+        "section_id": "RFC 9113 §6.8.1",
+        "code_symbol": "GoAway::load",
+        "quotes": [
+          {
+            "source_id": "rfc:9113",
+            "section_id": "6.8",
+            "quote": "An endpoint MUST treat a GOAWAY frame with a stream identifier other than 0x0 as a connection error (Section 5.4.1) of type PROTOCOL_ERROR."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-02",
+      "label": "encoder",
+      "finding": {
+        "section_id": "RFC7541-4.2",
+        "code_symbol": "http2/hpack.(*Encoder).SetMaxDynamicTableSizeLimit",
+        "quotes": [
+          {
+            "source_id": "rfc:7541",
+            "section_id": "4.2",
+            "quote": "This dynamic table size update MUST occur at the beginning of the first header block following the change to the dynamic table size."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-02",
+      "label": "dispatcher without defect phrases",
+      "finding": {
+        "section_id": "RFC 7541 §4.2",
+        "code_symbol": "(*Decoder).parseHeaderFieldRepr",
+        "quotes": [
+          {
+            "source_id": "rfc:7541",
+            "section_id": "4.2",
+            "quote": "Dynamic table size updates are described in Section 6.3."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-03",
+      "label": "TestTransportReadHeadResponseWithBody",
+      "finding": {
+        "section_id": "RFC7540 §8.1.2.6",
+        "code_symbol": "TestTransportReadHeadResponseWithBody",
+        "quotes": [
+          {
+            "source_id": "rfc:7540",
+            "section_id": "8.1.2.6",
+            "quote": "Clients MUST NOT accept a malformed response."
+          },
+          {
+            "source_id": "rfc:7540",
+            "section_id": "8.1.2.6",
+            "quote": "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths that form the body."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-03",
+      "label": "client read loop",
+      "finding": {
+        "section_id": "RFC 7540 §8.1.2.6",
+        "code_symbol": "(*clientConnReadLoop).endStream",
+        "quotes": [
+          {
+            "source_id": "rfc:7540",
+            "section_id": "8.1.2.6",
+            "quote": "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths that form the body."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-03",
+      "label": "client response body",
+      "finding": {
+        "section_id": "RFC 7540 §8.1.2.6",
+        "code_symbol": "transportResponseBody.Read",
+        "quotes": [
+          {
+            "source_id": "rfc:7540",
+            "section_id": "8.1.2.6",
+            "quote": "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths that form the body."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-03",
+      "label": "server request setup without defect phrases",
+      "finding": {
+        "section_id": "RFC 7540 §8.1.2.6",
+        "code_symbol": "(*serverConn).newWriterAndRequest",
+        "quotes": [
+          {
+            "source_id": "rfc:7540",
+            "section_id": "8.1.2.6",
+            "quote": "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths that form the body."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-04",
+      "label": "settings handler",
+      "finding": {
+        "section_id": "RFC7540 §6.9.2",
+        "code_symbol": "(*clientConnReadLoop).processSettings in http2/transport.go",
+        "quotes": [
+          {
+            "source_id": "rfc:7540",
+            "section_id": "6.9.2",
+            "quote": "A sender MUST track the negative flow-control window and MUST NOT send new flow-controlled frames until it receives WINDOW_UPDATE frames that cause the flow-control window to become positive."
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SG-04",
+      "label": "absent code",
+      "finding": {
+        "section_id": "RFC 7540 §6.9.2",
+        "code_symbol": "none in provided sources (closest: flow.add)",
+        "quotes": [
+          {
+            "source_id": "rfc:7540",
+            "section_id": "6.9.2",
+            "quote": "A sender MUST track the negative flow-control window and MUST NOT send new flow-controlled frames until it receives WINDOW_UPDATE frames that cause the flow-control window to become positive."
+          }
+        ]
+      }
+    }
+  ]
+}
