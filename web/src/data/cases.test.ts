@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import benchmark from "./benchmark.json";
-import { CASES, filterCases, messageFor, tetherPart } from "./cases";
+import { CASES, fairPin, filterCases, ghostFoot, messageFor, tetherPart } from "./cases";
 import { SAMPLE_TAG, showFixtureBadge } from "../lib/fixture";
 
 describe("locked cases", () => {
@@ -14,6 +14,22 @@ describe("locked cases", () => {
       const tether = tetherPart(messageFor(item));
       expect(tether).toEqual({ clause: item.section, anchor: null });
     }
+  });
+
+  it("names a ghost by whether the fair arm caught it", () => {
+    expect(ghostFoot("missed")).toBe("ghost · ✕ Fair RAG missed");
+    expect(ghostFoot("caught")).toBe("ghost · ✓ Fair RAG caught");
+    expect(ghostFoot(null)).toBe("ghost");
+    expect(CASES.map((item) => ghostFoot(fairPin(item, true, [])))).toEqual([
+      "ghost · ✕ Fair RAG missed",
+      "ghost · ✓ Fair RAG caught",
+      "ghost · ✕ Fair RAG missed",
+      "ghost · ✕ Fair RAG missed",
+    ]);
+    expect(ghostFoot(fairPin(CASES[0], false, []))).toBe("ghost");
+    expect(ghostFoot(fairPin(CASES[0], false, [{ case_id: "SG-01", fair_rag: "caught" }]))).toBe(
+      "ghost · ✓ Fair RAG caught",
+    );
   });
 
   it("filters omissions by the status chips and the query", () => {

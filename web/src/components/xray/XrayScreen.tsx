@@ -24,7 +24,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { CASES, filterCases, messageFor, tetherPart, type GhostCase, type PinStatus } from "@/data/cases";
+import {
+  CASES,
+  fairPin,
+  filterCases,
+  ghostFoot,
+  messageFor,
+  tetherPart,
+  type GhostCase,
+  type PinStatus,
+} from "@/data/cases";
 import { SAMPLE_TAG, showFixtureBadge } from "@/lib/fixture";
 
 import { LiveReadout, type ReadoutStatus } from "./LiveReadout";
@@ -34,6 +43,7 @@ import { XrayFilm } from "./XrayFilm";
 
 type Summary = {
   corpus_status: string;
+  cases?: Array<{ case_id: string; fair_rag?: "missed" | "caught" }>;
   scores?: {
     full?: { recall?: { estimate: number | null; k: number; n: number }; precision?: { estimate: number | null; k: number; n: number } };
     fair_rag?: { recall?: { estimate: number | null; k: number; n: number }; precision?: { estimate: number | null; k: number; n: number } };
@@ -162,7 +172,8 @@ export function XrayScreen({ summary }: { summary: Summary }) {
                   <span className="pt">{entry.title}</span>
                   <span className="sc">§{entry.section}</span>
                   <span className="pf">
-                    {entry.id} · {entry.status === "omission" ? "no anchor · ghost" : entry.symbol}
+                    {entry.id} ·{" "}
+                    {entry.status === "omission" ? ghostFoot(fairPin(entry, fixture, summary.cases)) : entry.symbol}
                   </span>
                   <span className="dot" />
                 </button>
@@ -339,6 +350,7 @@ export function XrayScreen({ summary }: { summary: Summary }) {
                       }}
                     >
                       {entry.id} · RFC {entry.rfc} §{entry.section}
+                      {entry.status === "omission" ? ` · ${ghostFoot(fairPin(entry, fixture, summary.cases))}` : ""}
                     </CommandItem>
                   ))}
                 </CommandGroup>
@@ -401,6 +413,7 @@ export function XrayScreen({ summary }: { summary: Summary }) {
             <th>Case</th>
             <th>Section</th>
             <th>Anchor</th>
+            <th>Fair RAG</th>
           </tr>
         </thead>
         <tbody>
@@ -409,6 +422,7 @@ export function XrayScreen({ summary }: { summary: Summary }) {
               <td>{entry.id}</td>
               <td>{entry.section}</td>
               <td>{tetherPart(messageFor(entry))?.anchor ?? "none"}</td>
+              <td>{entry.status === "omission" ? ghostFoot(fairPin(entry, fixture, summary.cases)) : ""}</td>
             </tr>
           ))}
         </tbody>
