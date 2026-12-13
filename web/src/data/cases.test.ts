@@ -24,9 +24,10 @@ describe("locked cases", () => {
 });
 
 describe("fixture badge", () => {
-  it("stays on until the summary is a live run", () => {
-    expect(benchmark.corpus_status).toBe("pending");
-    expect(showFixtureBadge(benchmark.corpus_status)).toBe(true);
+  it("is off once the summary is a live run", () => {
+    expect(benchmark.corpus_status).toBe("ready");
+    expect(showFixtureBadge(benchmark.corpus_status)).toBe(false);
+    expect(showFixtureBadge("pending")).toBe(true);
     expect(showFixtureBadge("ready")).toBe(false);
     expect(SAMPLE_TAG).toBe("[sample fixture]");
   });

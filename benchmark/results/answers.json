@@ -1,0 +1,133 @@
+{
+  "fair_rag": {
+    "SG-01": {
+      "runs": [
+        [],
+        [],
+        []
+      ]
+    },
+    "SG-02": {
+      "runs": [
+        [],
+        [],
+        [
+          {
+            "code_symbol": "N/A",
+            "quotes": [
+              {
+                "quote": "N/A",
+                "section_id": "N/A",
+                "source_id": "N/A"
+              }
+            ],
+            "section_id": "N/A"
+          }
+        ]
+      ]
+    },
+    "SG-03": {
+      "runs": [
+        [],
+        [],
+        [
+          {
+            "code_symbol": "N/A",
+            "quotes": [
+              {
+                "quote": "An implementation is considered conformant if it complies with all of the requirements associated with the roles it partakes in HTTP.",
+                "section_id": "2.2",
+                "source_id": "rfc:9110"
+              }
+            ],
+            "section_id": "N/A"
+          }
+        ]
+      ]
+    },
+    "SG-04": {
+      "runs": [
+        [],
+        [],
+        [
+          {
+            "code_symbol": "N/A",
+            "quotes": [
+              {
+                "quote": "An implementation is considered conformant if it complies with all of the requirements associated with the roles it partakes in HTTP.",
+                "section_id": "2.2",
+                "source_id": "rfc:9110"
+              }
+            ],
+            "section_id": "RFC 9110 \u00a72.2"
+          },
+          {
+            "code_symbol": "N/A",
+            "quotes": [
+              {
+                "quote": "A sender MUST NOT generate protocol elements that do not match the grammar defined by the corresponding ABNF rules.",
+                "section_id": "2.2",
+                "source_id": "rfc:9110"
+              }
+            ],
+            "section_id": "RFC 9110 \u00a72.2"
+          }
+        ]
+      ]
+    }
+  },
+  "full": {
+    "SG-01": {
+      "runs": [
+        [
+          {
+            "code_symbol": "n/a",
+            "quotes": [
+              {
+                "quote": "An implementation is considered conformant if it complies with all of the requirements associated with the roles it partakes in HTTP.",
+                "section_id": "RFC9113 \u00a72.2",
+                "source_id": "rfc:9113"
+              }
+            ],
+            "section_id": "RFC9113 \u00a72.2 (Requirements Notation)"
+          }
+        ],
+        [],
+        [
+          {
+            "code_symbol": "N/A",
+            "quotes": [
+              {
+                "quote": "\"MUST\", \"MUST NOT\", \"REQUIRED\", \"SHALL\", \"SHALL NOT\", \"SHOULD\", \"SHOULD NOT\", \"RECOMMENDED\", \"NOT RECOMMENDED\", \"MAY\", and \"OPTIONAL\" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.",
+                "section_id": "2.2",
+                "source_id": "rfc:9113"
+              }
+            ],
+            "section_id": "N/A"
+          }
+        ]
+      ]
+    },
+    "SG-02": {
+      "runs": [
+        [],
+        [],
+        []
+      ]
+    },
+    "SG-03": {
+      "runs": [
+        [],
+        [],
+        []
+      ]
+    },
+    "SG-04": {
+      "runs": [
+        [],
+        [],
+        []
+      ]
+    }
+  }
+}

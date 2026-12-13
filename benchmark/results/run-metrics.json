@@ -1,0 +1,271 @@
+{
+  "calls": [
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-01",
+      "completion_tokens": 565,
+      "findings": 0,
+      "latency_s": 34.65,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 556,
+      "run_index": 0
+    },
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-01",
+      "completion_tokens": 668,
+      "findings": 0,
+      "latency_s": 12.61,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 658,
+      "run_index": 1
+    },
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-01",
+      "completion_tokens": 172,
+      "findings": 0,
+      "latency_s": 3.71,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 163,
+      "run_index": 2
+    },
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-02",
+      "completion_tokens": 378,
+      "findings": 0,
+      "latency_s": 7.3,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 369,
+      "run_index": 0
+    },
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-02",
+      "completion_tokens": 513,
+      "findings": 0,
+      "latency_s": 13.98,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 504,
+      "run_index": 1
+    },
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-02",
+      "completion_tokens": 480,
+      "findings": 1,
+      "latency_s": 11.46,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 407,
+      "run_index": 2
+    },
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-03",
+      "completion_tokens": 565,
+      "findings": 0,
+      "latency_s": 10.67,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 556,
+      "run_index": 0
+    },
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-03",
+      "completion_tokens": 1102,
+      "findings": 0,
+      "latency_s": 20.85,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 1092,
+      "run_index": 1
+    },
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-03",
+      "completion_tokens": 497,
+      "findings": 1,
+      "latency_s": 10.45,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 399,
+      "run_index": 2
+    },
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-04",
+      "completion_tokens": 556,
+      "findings": 0,
+      "latency_s": 14.17,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 547,
+      "run_index": 0
+    },
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-04",
+      "completion_tokens": 469,
+      "findings": 0,
+      "latency_s": 11.21,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 459,
+      "run_index": 1
+    },
+    {
+      "arm": "fair_rag",
+      "attempts": 1,
+      "case_id": "SG-04",
+      "completion_tokens": 922,
+      "findings": 2,
+      "latency_s": 21.74,
+      "prompt_tokens": 4710,
+      "reasoning_tokens": 753,
+      "run_index": 2
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-01",
+      "completion_tokens": 224,
+      "findings": 1,
+      "latency_s": 18.6,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 128,
+      "run_index": 0
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-01",
+      "completion_tokens": 144,
+      "findings": 0,
+      "latency_s": 4.32,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 136,
+      "run_index": 1
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-01",
+      "completion_tokens": 236,
+      "findings": 1,
+      "latency_s": 3.9,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 77,
+      "run_index": 2
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-02",
+      "completion_tokens": 99,
+      "findings": 0,
+      "latency_s": 8.42,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 91,
+      "run_index": 0
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-02",
+      "completion_tokens": 44,
+      "findings": 0,
+      "latency_s": 2.05,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 36,
+      "run_index": 1
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-02",
+      "completion_tokens": 125,
+      "findings": 0,
+      "latency_s": 3.77,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 116,
+      "run_index": 2
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-03",
+      "completion_tokens": 175,
+      "findings": 0,
+      "latency_s": 7.5,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 166,
+      "run_index": 0
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-03",
+      "completion_tokens": 131,
+      "findings": 0,
+      "latency_s": 3.76,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 123,
+      "run_index": 1
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-03",
+      "completion_tokens": 204,
+      "findings": 0,
+      "latency_s": 4.59,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 196,
+      "run_index": 2
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-04",
+      "completion_tokens": 205,
+      "findings": 0,
+      "latency_s": 4.65,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 197,
+      "run_index": 0
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-04",
+      "completion_tokens": 198,
+      "findings": 0,
+      "latency_s": 4.73,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 189,
+      "run_index": 1
+    },
+    {
+      "arm": "full",
+      "attempts": 1,
+      "case_id": "SG-04",
+      "completion_tokens": 154,
+      "findings": 0,
+      "latency_s": 3.37,
+      "prompt_tokens": 248412,
+      "reasoning_tokens": 146,
+      "run_index": 2
+    }
+  ],
+  "max_tokens": 64000,
+  "model": "subq-savant-1.4",
+  "reasoning_effort": "high"
+}

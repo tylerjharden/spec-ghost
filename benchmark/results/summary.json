@@ -1,0 +1,179 @@
+{
+  "arms": [
+    "full",
+    "fair_rag"
+  ],
+  "cases": [
+    {
+      "case_id": "SG-01",
+      "commit_shas": [
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "cb9574bb2c18d1904eca74e98b31c8986b0d8b32"
+      ],
+      "spec_id": "RFC9113"
+    },
+    {
+      "case_id": "SG-02",
+      "commit_shas": [
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "cbb82b59bc5199680c5bf34109e12097095dca9b"
+      ],
+      "spec_id": "RFC7541"
+    },
+    {
+      "case_id": "SG-03",
+      "commit_shas": [
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "8e0cdda24ed423affc8f35c241e5e9b16180338e"
+      ],
+      "spec_id": "RFC7540"
+    },
+    {
+      "case_id": "SG-04",
+      "commit_shas": [
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "rfc-editor",
+        "e514e69ffb8bc3c76a71ae40de0118d794855992"
+      ],
+      "spec_id": "RFC7540"
+    }
+  ],
+  "comparison": {
+    "fair_rag_only": 0,
+    "full_only": 0,
+    "mcnemar_p": 1.0,
+    "pairs": 12
+  },
+  "corpus_status": "ready",
+  "models": {
+    "full": "subq-savant-1.4",
+    "reranker": "BAAI/bge-reranker-base"
+  },
+  "runs_per_arm": 3,
+  "schema_version": 1,
+  "scores": {
+    "fair_rag": {
+      "citation_match": {
+        "ci95": [
+          0.0,
+          0.6023646356164746
+        ],
+        "estimate": 0.0,
+        "k": 0,
+        "n": 4
+      },
+      "precision": {
+        "ci95": [
+          0.0,
+          0.7075982261787133
+        ],
+        "estimate": 0.0,
+        "k": 0,
+        "n": 3
+      },
+      "quote_any_source": {
+        "ci95": [
+          0.006309463209709866,
+          0.8058795503167565
+        ],
+        "estimate": 0.25,
+        "k": 1,
+        "n": 4
+      },
+      "quote_declared": {
+        "ci95": [
+          0.0,
+          0.6023646356164746
+        ],
+        "estimate": 0.0,
+        "k": 0,
+        "n": 4
+      },
+      "quote_null": {
+        "ci95": [
+          0.19412044968324338,
+          0.9936905367902902
+        ],
+        "estimate": 0.75,
+        "k": 3,
+        "n": 4
+      },
+      "recall": {
+        "ci95": [
+          0.0,
+          0.2646484693970512
+        ],
+        "estimate": 0.0,
+        "k": 0,
+        "n": 12
+      }
+    },
+    "full": {
+      "citation_match": {
+        "ci95": [
+          0.0,
+          0.841886116991581
+        ],
+        "estimate": 0.0,
+        "k": 0,
+        "n": 2
+      },
+      "precision": {
+        "ci95": [
+          0.0,
+          0.841886116991581
+        ],
+        "estimate": 0.0,
+        "k": 0,
+        "n": 2
+      },
+      "quote_any_source": {
+        "ci95": [
+          0.0,
+          0.841886116991581
+        ],
+        "estimate": 0.0,
+        "k": 0,
+        "n": 2
+      },
+      "quote_declared": {
+        "ci95": [
+          0.0,
+          0.841886116991581
+        ],
+        "estimate": 0.0,
+        "k": 0,
+        "n": 2
+      },
+      "quote_null": {
+        "ci95": [
+          0.15811388300841897,
+          1.0
+        ],
+        "estimate": 1.0,
+        "k": 2,
+        "n": 2
+      },
+      "recall": {
+        "ci95": [
+          0.0,
+          0.2646484693970512
+        ],
+        "estimate": 0.0,
+        "k": 0,
+        "n": 12
+      }
+    }
+  }
+}
