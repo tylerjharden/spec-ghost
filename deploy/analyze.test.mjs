@@ -2,17 +2,30 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import worker from "./worker.mjs";
+import worker, { analyzeBody } from "./worker.mjs";
 
-test("POST /api/analyze reports the corpus as absent until live runs land", async () => {
+test("pending summaries stay absent and ready summaries are present", () => {
+  assert.deepEqual(analyzeBody({ schema_version: 1, corpus_status: "pending" }), {
+    schema_version: 1,
+    corpus_status: "pending",
+    result: "absent",
+  });
+  assert.deepEqual(analyzeBody({ schema_version: 1, corpus_status: "ready" }), {
+    schema_version: 1,
+    corpus_status: "ready",
+    result: "present",
+  });
+});
+
+test("POST /api/analyze follows the summary that is checked in", async () => {
   const response = await worker.fetch(new Request("https://spec.test/api/analyze", { method: "POST" }), {
     ASSETS: { fetch() { throw new Error("assets should not be read"); } },
   });
   assert.equal(response.status, 200);
   const body = await response.json();
-  assert.equal(body.corpus_status, "pending");
-  assert.equal(body.result, "absent");
   assert.equal(body.schema_version, 1);
+  assert.ok(body.corpus_status === "pending" || body.corpus_status === "ready");
+  assert.equal(body.result, body.corpus_status === "ready" ? "present" : "absent");
 });
 
 test("GET /api/analyze is rejected", async () => {

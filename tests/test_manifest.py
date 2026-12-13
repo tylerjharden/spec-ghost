@@ -9,6 +9,7 @@ from spec_ghost.packer import pack_case, pack_passages
 from spec_ghost.rag_baseline import LexicalReranker, retrieve
 from spec_ghost.types import SourceDoc
 
+PROMPT_TOKEN_CAP = 1_000_000
 DATASET = Path("benchmark/datasets")
 ERRATA_NOTE = "Since STREAM frame is not defined in HTTP/2"
 FIX_NEEDLE = "pull/951"
@@ -24,7 +25,8 @@ def test_manifest_packs_without_fix_or_errata_text():
     assert by_id["SG-02"].defects[0].key == ("4.2", "hpack/4.2/1")
     assert by_id["SG-03"].defects[0].key == ("8.1.2.6", "http2/8.1.2.6/2")
     assert by_id["SG-04"].defects[0].key == ("6.9.2", "http2/6.9.2/2")
-    assert loaded.code_attached == {case_id: False for case_id in by_id}
+    assert loaded.code_attached == {case_id: True for case_id in by_id}
+    assert len({case.question for case in loaded.cases}) == len(loaded.cases)
 
     manifest = json.loads((DATASET / "specghost-dataset.json").read_text(encoding="utf-8"))
     for target in manifest["targets"]:
@@ -39,7 +41,11 @@ def test_manifest_packs_without_fix_or_errata_text():
         clause = normalize_ws(target["rfc_clauses"][0]["text"])
         assert clause in normalize_ws(packed.prompt)
         assert case.snapshot_sha == target["pre_fix_commit_sha"]
-        assert case.question == QUESTION
+        assert packed.prompt_tokens <= PROMPT_TOKEN_CAP
+        assert QUESTION in case.question
+        assert case.case_id in case.question
+        assert case.snapshot_sha in case.question
+        assert any(record.kind == "code" for record in packed.records)
         assert all(record.token_count >= 0 and record.sha256 for record in packed.records)
         assert packed.prompt_tokens > 0
         assert {record.spec_id for record in packed.records} >= {
@@ -48,6 +54,36 @@ def test_manifest_packs_without_fix_or_errata_text():
             "RFC7541",
             "RFC9110",
         }
+
+
+def test_rendered_prompts_differ_within_each_arm():
+    loaded = load_manifest(DATASET)
+    full = []
+    fair = []
+    reranker = LexicalReranker()
+    for case in loaded.cases:
+        packed = pack_case(case)
+        assert packed.leakage_check == "PASS", packed.text_hits[:3]
+        assert packed.prompt_tokens <= PROMPT_TOKEN_CAP
+        full.append(packed.prompt)
+        sources = (case.spec, *case.corpus, *case.code)
+        documents = [(source.source_id, source.text) for source in sources if source.text]
+        provenance = retrieve(documents, case.question, reranker)
+        passages = []
+        chunks = provenance["chunks"]
+        assert isinstance(chunks, list)
+        for row in chunks:
+            assert isinstance(row, dict)
+            source = next(source for source in sources if source.source_id == row["source_id"])
+            text = row["text"]
+            assert isinstance(text, str)
+            passages.append((source, text))
+        fair_pack = pack_passages(case, tuple(passages))
+        assert fair_pack.leakage_check == "PASS", fair_pack.text_hits[:3]
+        fair.append(fair_pack.prompt)
+    assert len(full) == len(set(full))
+    assert len(fair) == len(set(fair))
+    assert len({case.question for case in loaded.cases}) == len(loaded.cases)
 
 
 def test_fix_sha_inside_code_fails_the_leakage_check():

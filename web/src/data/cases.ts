@@ -15,7 +15,7 @@ export type GhostCase = {
   symbol: string;
   preFix: string;
   status: PinStatus;
-  oracleTool: "cargo" | "h2spec";
+  oracleTool: "cargo" | "go" | "h2spec";
   oracleId: string;
   command: string;
   expected: string;
@@ -75,15 +75,15 @@ export const CASES: readonly GhostCase[] = [
     symbol: "hpack/4.2/1",
     preFix: "cbb82b59bc51",
     status: "omission",
-    oracleTool: "h2spec",
+    oracleTool: "go",
     oracleId: "hpack/4.2/1",
-    command: "h2spec -t -k -h 127.0.0.1 -p 8443 hpack/4.2/1",
-    expected: "GOAWAY COMPRESSION_ERROR",
-    actual: "not run · h2spec is not installed",
-    verdict: "skipped",
-    verdictLabel: "SKIPPED · h2spec is not installed",
-    finding: "§4.2 dynamic table size update is not checked in the packed snapshot",
-    evidence: "oracle not executed in this build",
+    command: "go test -run ^TestDynamicSizeUpdate$ golang.org/x/net/http2/hpack",
+    expected: "decode error",
+    actual: "late table-size update accepted",
+    verdict: "fail-then-pass",
+    verdictLabel: "FAIL at pre-fix · PASS at fix",
+    finding: "§4.2 accepts a dynamic table size update after the first field",
+    evidence: "pre-fix accepted a late table-size update",
     upper: [
       { n: "4.2", text: "dynamic table size update", tone: "kw" },
       { n: "", text: "    MUST occur at the beginning" },
@@ -91,8 +91,8 @@ export const CASES: readonly GhostCase[] = [
     ],
     guard: ["if update not at block start {", "    return CompressionError;"],
     lower: [
-      { n: "", text: "    // snapshot not attached", tone: "note" },
-      { n: "", text: "    decoder accepted a late update" },
+      { n: "pre", text: "    late update accepted", tone: "note" },
+      { n: "fix", text: "test result: ok", tone: "pass" },
     ],
   },
   {
@@ -107,23 +107,23 @@ export const CASES: readonly GhostCase[] = [
     symbol: "http2/8.1.2.6/2",
     preFix: "8e0cdda24ed4",
     status: "omission",
-    oracleTool: "h2spec",
+    oracleTool: "go",
     oracleId: "http2/8.1.2.6/2",
-    command: "h2spec -t -k -h 127.0.0.1 -p 8443 http2/8.1.2.6/2",
+    command: "go test -run ^TestServer_Rejects_TooSmall$ golang.org/x/net/http2",
     expected: "PROTOCOL_ERROR",
-    actual: "not run · h2spec is not installed",
-    verdict: "skipped",
-    verdictLabel: "SKIPPED · h2spec is not installed",
-    finding: "§8.1.2.6 content-length is not enforced as PROTOCOL_ERROR here",
-    evidence: "oracle not executed in this build",
+    actual: "RST_STREAM STREAM_CLOSED",
+    verdict: "fail-then-pass",
+    verdictLabel: "FAIL at pre-fix · PASS at fix",
+    finding: "§8.1.2.6 extra DATA is reset as STREAM_CLOSED",
+    evidence: "pre-fix reset extra DATA as STREAM_CLOSED",
     upper: [
       { n: "8.1", text: "content-length vs DATA sum", tone: "kw" },
       { n: "", text: "    mismatch => malformed request" },
     ],
     guard: ["if length != sum(data) {", "    return StreamError(PROTOCOL_ERROR);"],
     lower: [
-      { n: "", text: "    // snapshot not attached", tone: "note" },
-      { n: "", text: "    pre-fix used STREAM_CLOSED" },
+      { n: "pre", text: "    RST_STREAM STREAM_CLOSED", tone: "note" },
+      { n: "fix", text: "test result: ok", tone: "pass" },
     ],
   },
   {
@@ -138,23 +138,23 @@ export const CASES: readonly GhostCase[] = [
     symbol: "http2/6.9.2/2",
     preFix: "e514e69ffb8b",
     status: "omission",
-    oracleTool: "h2spec",
+    oracleTool: "go",
     oracleId: "http2/6.9.2/2",
-    command: "h2spec -t -k -h 127.0.0.1 -p 8443 http2/6.9.2/2",
-    expected: "DATA after the window returns",
-    actual: "not run · h2spec is not installed",
-    verdict: "skipped",
-    verdictLabel: "SKIPPED · h2spec is not installed",
-    finding: "§6.9.2 negative window is not tracked in the packed snapshot",
-    evidence: "oracle not executed in this build",
+    command: "go test -run ^TestFlowAddOverflow$ golang.org/x/net/http2",
+    expected: "window returns to positive",
+    actual: "flow.add(0) rejected",
+    verdict: "fail-then-pass",
+    verdictLabel: "FAIL at pre-fix · PASS at fix",
+    finding: "§6.9.2 cannot add flow back onto a negative window",
+    evidence: "pre-fix rejected flow.add(0)",
     upper: [
       { n: "6.9", text: "SETTINGS_INITIAL_WINDOW_SIZE", tone: "kw" },
       { n: "", text: "    can make the window negative" },
     ],
     guard: ["if window < 0 {", "    hold flow-controlled frames;"],
     lower: [
-      { n: "", text: "    // snapshot not attached", tone: "note" },
-      { n: "", text: "    remain overflowed int32" },
+      { n: "pre", text: "    flow.add(0) rejected", tone: "note" },
+      { n: "fix", text: "test result: ok", tone: "pass" },
     ],
   },
 ];
@@ -177,7 +177,7 @@ export type SpecData = {
 export type SpecTools = {
   grep: { input: { pattern: string; scope: string[] }; output: { hits: number } };
   run_harness: {
-    input: { tool: "h2spec" | "tls-anvil" | "cargo"; testId: string };
+    input: { tool: "h2spec" | "tls-anvil" | "cargo" | "go"; testId: string };
     output: { result: "fail" | "pass" | "skipped"; expected: string; actual: string };
   };
 };
