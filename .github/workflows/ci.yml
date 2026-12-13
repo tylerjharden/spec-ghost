@@ -28,8 +28,22 @@ jobs:
         working-directory: web
       - run: npm test
         working-directory: web
-      - run: npm run build
+      - name: next build
         working-directory: web
+        run: |
+          set -eu
+          # next/font downloads each Google file at build time. A missed
+          # file throws instead of retrying, so the job tries again.
+          for attempt in 1 2 3; do
+            if npm run build; then
+              exit 0
+            fi
+            if [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            rm -rf .next
+            sleep $((attempt * 5))
+          done
       - run: node --test deploy/analyze.test.mjs
 
   gitleaks:

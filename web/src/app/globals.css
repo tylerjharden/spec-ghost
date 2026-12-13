@@ -86,7 +86,7 @@
 .disp em { font-style: normal; color: var(--accent); }
 .disp .dim { color: var(--text-3); }
 .hdr { display: flex; align-items: flex-end; gap: 24px; margin-bottom: 18px; }
-.grid { position: relative; display: grid; grid-template-columns: 300px minmax(0, 688px) minmax(0, 1fr); gap: 28px; min-height: 0; flex: 1; }
+.grid { position: relative; display: grid; grid-template-columns: 340px minmax(0, 688px) minmax(0, 1fr); gap: 28px; min-height: 0; flex: 1; }
 .grid > * { min-width: 0; min-height: 0; }
 .secth { display: flex; align-items: center; gap: 10px; height: 28px; border-bottom: 1px solid var(--rule-strong); margin-bottom: 2px; }
 .chips { margin: 6px 0; display: flex; gap: 6px; height: 26px; }
@@ -169,7 +169,7 @@
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 @media (min-width: 1280px) and (max-width: 1439px) {
-  .grid { grid-template-columns: 240px minmax(0, 1fr) minmax(240px, 300px); gap: 16px; }
+  .grid { grid-template-columns: 300px minmax(0, 1fr) minmax(220px, 280px); gap: 16px; }
   .top, .main, .foot { padding-left: 16px; padding-right: 16px; }
 }
 

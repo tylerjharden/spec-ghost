@@ -2,6 +2,8 @@ import type { UIMessage } from "ai";
 
 export type PinStatus = "omission" | "compliant" | "partial";
 
+export type FairPin = "missed" | "caught";
+
 export type FilmLine = { n: string; text: string; tone?: "kw" | "note" | "pass" };
 
 export type GhostCase = {
@@ -15,6 +17,7 @@ export type GhostCase = {
   symbol: string;
   preFix: string;
   status: PinStatus;
+  fairFixture: FairPin;
   oracleTool: "cargo" | "go" | "h2spec";
   oracleId: string;
   command: string;
@@ -42,6 +45,7 @@ export const CASES: readonly GhostCase[] = [
     symbol: "read_goaway_stream_id_not_zero",
     preFix: "cb9574bb2c18",
     status: "omission",
+    fairFixture: "missed",
     oracleTool: "cargo",
     oracleId: "read_goaway_stream_id_not_zero",
     command: "cargo test -p h2-tests --test codec_read read_goaway_stream_id_not_zero",
@@ -75,6 +79,7 @@ export const CASES: readonly GhostCase[] = [
     symbol: "hpack/4.2/1",
     preFix: "cbb82b59bc51",
     status: "omission",
+    fairFixture: "caught",
     oracleTool: "go",
     oracleId: "hpack/4.2/1",
     command: "go test -run ^TestDynamicSizeUpdate$ golang.org/x/net/http2/hpack",
@@ -107,6 +112,7 @@ export const CASES: readonly GhostCase[] = [
     symbol: "http2/8.1.2.6/2",
     preFix: "8e0cdda24ed4",
     status: "omission",
+    fairFixture: "missed",
     oracleTool: "go",
     oracleId: "http2/8.1.2.6/2",
     command: "go test -run ^TestServer_Rejects_TooSmall$ golang.org/x/net/http2",
@@ -138,6 +144,7 @@ export const CASES: readonly GhostCase[] = [
     symbol: "http2/6.9.2/2",
     preFix: "e514e69ffb8b",
     status: "omission",
+    fairFixture: "missed",
     oracleTool: "go",
     oracleId: "http2/6.9.2/2",
     command: "go test -run ^TestFlowAddOverflow$ golang.org/x/net/http2",
@@ -227,6 +234,39 @@ export function tetherPart(message: SpecMessage): { clause: string; anchor: numb
     }
   }
   return null;
+}
+
+export function fairPin(
+  item: GhostCase,
+  fixture: boolean,
+  live: readonly { case_id: string; fair_rag?: FairPin }[] | undefined,
+): FairPin | null {
+  if (item.status !== "omission") {
+    return null;
+  }
+  if (fixture) {
+    return item.fairFixture;
+  }
+  const row = live?.find((entry) => entry.case_id === item.id);
+  if (row?.fair_rag === "missed" || row?.fair_rag === "caught") {
+    return row.fair_rag;
+  }
+  return null;
+}
+
+export function ghostFoot(fair: FairPin | null): string {
+  switch (fair) {
+    case "missed":
+      return "ghost · ✕ Fair RAG missed";
+    case "caught":
+      return "ghost · ✓ Fair RAG caught";
+    case null:
+      return "ghost";
+    default: {
+      const unexpected: never = fair;
+      return unexpected;
+    }
+  }
 }
 
 export function filterCases(
