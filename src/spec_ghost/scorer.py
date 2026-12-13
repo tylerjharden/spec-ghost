@@ -4,10 +4,10 @@ from collections.abc import Mapping
 
 from scipy.stats import beta, binomtest
 
+from spec_ghost.rag_baseline import RERANKER_MODEL
 from spec_ghost.types import Arm, Case, Finding, Quote
 
 FULL_MODEL = "subq-savant-1.4"
-RERANKER_MODEL = "BAAI/bge-reranker-base"
 
 
 class RunResult:
@@ -51,7 +51,7 @@ def _proportion(k: int, n: int) -> dict[str, object]:
 
 def _corpus(case: Case) -> dict[str, str]:
     documents = {case.spec.source_id: case.spec.text}
-    for source in case.code:
+    for source in (*case.corpus, *case.code):
         documents[source.source_id] = source.text
     return documents
 
@@ -150,6 +150,17 @@ def _comparison(
     }
 
 
+def _commit_shas(case: Case) -> list[str]:
+    shas = [
+        case.spec.commit_sha,
+        *(source.commit_sha for source in case.corpus),
+        *(source.commit_sha for source in case.code),
+    ]
+    if case.snapshot_sha and case.snapshot_sha not in shas:
+        shas.append(case.snapshot_sha)
+    return shas
+
+
 def score_summary(
     cases: tuple[Case, ...],
     runs_by_arm: Mapping[Arm, tuple[RunResult, ...]],
@@ -171,7 +182,7 @@ def score_summary(
             {
                 "case_id": case.case_id,
                 "spec_id": case.spec.spec_id,
-                "commit_shas": [case.spec.commit_sha, *(source.commit_sha for source in case.code)],
+                "commit_shas": _commit_shas(case),
             }
             for case in cases
         ],

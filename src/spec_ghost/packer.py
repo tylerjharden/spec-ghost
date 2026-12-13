@@ -52,7 +52,7 @@ def check_leakage(
 
 
 def pack_case(case: Case) -> PackedContext:
-    sources = (case.spec, *case.code)
+    sources = (case.spec, *case.corpus, *case.code)
     records = tuple(_record(source) for source in sources)
     body = "\n\n".join(
         _render_source(record, source.text) for record, source in zip(records, sources, strict=True)

@@ -68,6 +68,8 @@ class Case:
     forbidden: tuple[ForbiddenSpan, ...]
     fix_commit_shas: frozenset[str]
     defects: tuple[Defect, ...]
+    corpus: tuple[SourceDoc, ...] = ()
+    snapshot_sha: str = ""
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,19 @@
+1. Introduction
+
+This note defines a timeout.
+
+2. Requirements
+
+2.1. Client timeout
+
+The client MUST wait 10 seconds.
+
+(1) The timer starts when the request is sent.
+
+(2) The timer stops when a response arrives.
+
+(3) The client MUST NOT retry.
+
+3. Notes
+
+The timeout is not negotiated.

@@ -9,6 +9,7 @@ description = "Full-corpus specification contradiction and implementation-drift 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+  "fastembed>=0.4",
   "scipy>=1.11",
   "tiktoken>=0.7",
 ]
