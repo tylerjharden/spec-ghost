@@ -8,6 +8,7 @@ dist/
 node_modules/
 web/out/
 web/.next/
+*.tsbuildinfo
 web/public/benchmark.json
 benchmark/cached/**
 !benchmark/cached/.gitkeep

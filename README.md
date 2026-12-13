@@ -19,7 +19,7 @@ The scored corpus is four public HTTP/2 defects. Each one has a pre-fix revision
 
 The full arm sends the core RFC corpus. The fair arm sends the same question plus the top passages from BM25 and a reranker. Offline runs use a lexical stand-in so the suite does not download model weights. `FastEmbedReranker` is the `BAAI/bge-reranker-base` cross-encoder used for a live fair arm.
 
-The viewer is a layout fixture. Its numbers stay marked `[SAMPLE FIXTURE]` until a live summary with `corpus_status: "ready"` replaces `web/src/data/benchmark.json`.
+The viewer is the x-ray tether. Each locked case is a pin, and a `data-tether` part with a null anchor draws the slack tether into the void. Scorecard numbers stay marked `[sample fixture]` until a live summary with `corpus_status: "ready"` replaces `web/src/data/benchmark.json`.
 
 ## Methodology
 
