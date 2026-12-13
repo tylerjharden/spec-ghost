@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import worker from "./worker.mjs";
@@ -19,6 +20,11 @@ test("GET /api/analyze is rejected", async () => {
     ASSETS: { fetch() { throw new Error("assets should not be read"); } },
   });
   assert.equal(response.status, 405);
+});
+
+test("API paths are configured to reach the worker before static assets", () => {
+  const toml = readFileSync(new URL("./wrangler.toml", import.meta.url), "utf8");
+  assert.match(toml, /run_worker_first\s*=\s*\[\s*"\/api\/\*"\s*\]/);
 });
 
 test("other paths are served from assets", async () => {

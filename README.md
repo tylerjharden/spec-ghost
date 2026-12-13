@@ -73,7 +73,9 @@ npm test
 npm run build
 ```
 
-`deploy/build-worker.sh` runs that build. `deploy/wrangler.toml` publishes `web/out` and `POST /api/analyze`. It has no account id. The route returns `result: "absent"` while the corpus is pending.
+`deploy/build-worker.sh` runs that build. `deploy/wrangler.toml` publishes `web/out` and `POST /api/analyze`. It has no account id. Paths under `/api/` are handled by the worker before static assets. The route returns `result: "absent"` while the corpus is pending. A summary becomes `ready` only when every requested arm, case, and run has an answer. An empty or partial answers file stays `pending`.
+
+The published worker is [spec-ghost.exos.workers.dev](https://spec-ghost.exos.workers.dev).
 
 ```bash
 node --test deploy/analyze.test.mjs
