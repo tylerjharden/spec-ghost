@@ -130,6 +130,9 @@ def case_from_json(payload: object) -> Case:
     if not isinstance(code_payload, list):
         raise DatasetError("code must be a list")
     code = tuple(_source_from_json(item, "code") for item in code_payload)
+    source_ids = [spec.source_id, *(item.source_id for item in code)]
+    if len(source_ids) != len(set(source_ids)):
+        raise DatasetError("source_id values must be unique")
     forbidden_payload = payload.get("forbidden", [])
     if not isinstance(forbidden_payload, list):
         raise DatasetError("forbidden must be a list")
