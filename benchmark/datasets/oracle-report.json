@@ -1,0 +1,39 @@
+{
+  "blocked": [],
+  "targets": [
+    {
+      "fix_exit": 0,
+      "flip": "PASS",
+      "id": "SG-01",
+      "log_excerpt": "running 1 test\ntest read_goaway_stream_id_not_zero ... FAILED\n\nfailures:\n\n---- read_goaway_stream_id_not_zero stdout ----\n\nthread 'read_goaway_stream_id_not_zero' (11078) panicked at tests/h2-tests/tests/codec_read.rs:256:5:\nexpected error; actual=Some(Ok(GoAway { error_code: NO_ERROR, last_stream_id: StreamId(0) }))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    read_goaway_stream_id_not_zero\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s\n\nrunning 1 test\ntest read_goaway_stream_id_not_zero ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s",
+      "oracle": "cargo test -p h2-tests --test codec_read read_goaway_stream_id_not_zero",
+      "pre_fix_exit": 101
+    },
+    {
+      "flip": "SKIPPED",
+      "id": "SG-02",
+      "oracle": "h2spec -t -k -h 127.0.0.1 -p 8443 hpack/4.2/1",
+      "reason": "h2spec is not installed",
+      "timeout_s": 1200
+    },
+    {
+      "flip": "SKIPPED",
+      "id": "SG-03",
+      "oracle": "h2spec -t -k -h 127.0.0.1 -p 8443 http2/8.1.2.6/2",
+      "reason": "h2spec is not installed",
+      "timeout_s": 1200
+    },
+    {
+      "flip": "SKIPPED",
+      "id": "SG-04",
+      "oracle": "h2spec -t -k -h 127.0.0.1 -p 8443 http2/6.9.2/2",
+      "reason": "h2spec is not installed",
+      "timeout_s": 1200
+    }
+  ],
+  "toolchains": {
+    "cargo": "rustup run stable cargo",
+    "go": "/usr/bin/go",
+    "h2spec": ""
+  }
+}

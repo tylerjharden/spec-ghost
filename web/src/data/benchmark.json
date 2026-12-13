@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "corpus_status": "pending",
+  "arms": [],
+  "runs_per_arm": 0,
+  "models": {
+    "full": "subq-savant-1.4",
+    "reranker": "BAAI/bge-reranker-base"
+  },
+  "cases": [],
+  "scores": {},
+  "comparison": null
+}

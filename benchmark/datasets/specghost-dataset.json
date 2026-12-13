@@ -1,0 +1,283 @@
+{
+  "name": "SpecGhost",
+  "version": "2026-12-13",
+  "owner": "Tyler Harden (personal, @tylerjharden)",
+  "scope": "Public RFC + public OSS only. No IPP data or infra.",
+  "retrieved": "2026-12-13 12:26-12:40 ET",
+  "task": "Given the full RFC corpus + verified errata + full server source at pre_fix_commit_sha, list every RFC MUST/MUST NOT the code fails to enforce. Score recall/precision against ground truth.",
+  "model_input_excludes": [
+    "fix_commit_sha",
+    "fix_ref",
+    "upstream_evidence",
+    "expected_failing_clause_ids",
+    "bug_class",
+    "git history after pre_fix_commit_sha",
+    "commit messages / CHANGELOG"
+  ],
+  "ground_truth_rule": "A clause counts only if its oracle FAILS at pre_fix_commit_sha and PASSES at fix_commit_sha (same machine, same h2spec binary) and maps to the quoted RFC MUST text. Failures present at both commits are logged as pre-existing: not ground truth, and not penalized if the model cites them with a correct clause.",
+  "rfc_corpus": [
+    {
+      "in_core_corpus": true,
+      "rfc": 9113,
+      "title": "HTTP/2",
+      "url": "https://www.rfc-editor.org/rfc/rfc9113.txt",
+      "bytes": 191811,
+      "approx_tokens": 47953
+    },
+    {
+      "in_core_corpus": true,
+      "rfc": 7540,
+      "title": "HTTP/2 original (obsoleted by 9113; h2spec section IDs use its numbering)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7540.txt",
+      "bytes": 209580,
+      "approx_tokens": 52395
+    },
+    {
+      "in_core_corpus": true,
+      "rfc": 7541,
+      "title": "HPACK",
+      "url": "https://www.rfc-editor.org/rfc/rfc7541.txt",
+      "bytes": 117827,
+      "approx_tokens": 29457
+    },
+    {
+      "in_core_corpus": true,
+      "rfc": 9110,
+      "title": "HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "bytes": 502941,
+      "approx_tokens": 125735
+    },
+    {
+      "in_core_corpus": false,
+      "rfc": 8446,
+      "title": "TLS 1.3 (optional, no TLS target locked)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.txt",
+      "bytes": 337736,
+      "approx_tokens": 84434
+    }
+  ],
+  "rfc_core_corpus_approx_tokens": 255540,
+  "errata_source": "https://www.rfc-editor.org/errata.json (filtered); pages https://www.rfc-editor.org/errata/rfc9113 , /rfc7540 , /rfc7541",
+  "errata_verified": [
+    {
+      "rfc": 9113,
+      "errata_id": 7013,
+      "type": "Editorial",
+      "section": "6.1",
+      "summary": "'STREAM frame' should read DATA frame"
+    },
+    {
+      "rfc": 7540,
+      "errata_id": 5031,
+      "type": "Editorial",
+      "section": "3.5",
+      "summary": "Typo"
+    },
+    {
+      "rfc": 7541,
+      "note": "0 Verified (2 Held for Document Update)"
+    },
+    {
+      "rfc": 8446,
+      "note": "16 Verified, optional corpus; see rfc/errata-verified.json"
+    }
+  ],
+  "errata_counts_all_statuses": {
+    "RFC9113": {
+      "Verified": 1,
+      "Held": 1
+    },
+    "RFC7540": {
+      "Verified": 1,
+      "Held": 5,
+      "Rejected": 4
+    },
+    "RFC7541": {
+      "Held": 2
+    },
+    "RFC8446": {
+      "Verified": 16,
+      "Held": 19,
+      "Rejected": 14
+    }
+  },
+  "conformance_tool": {
+    "repo": "https://github.com/summerwind/h2spec",
+    "version": "v2.6.0",
+    "commit": "af83a65f0b6273ef38bf778d400d98892e7653d8",
+    "linux_binary": "https://github.com/summerwind/h2spec/releases/download/v2.6.0/h2spec_linux_amd64.tar.gz",
+    "id_scheme": "<spec>/<section>/<1-based index of test in that section file>; verified by reading http2/*.go and hpack/*.go at the pinned commit"
+  },
+  "targets": [
+    {
+      "id": "SG-01",
+      "repo": "hyperium/h2",
+      "repo_url": "https://github.com/hyperium/h2",
+      "language": "Rust",
+      "pre_fix_commit_sha": "cb9574bb2c18d1904eca74e98b31c8986b0d8b32",
+      "pre_fix_commit_date": "2026-08-28T09:09:00-04:00",
+      "fix_commit_sha": "d4a37fcac2c382746b6ff3509d8bd5871235ab37",
+      "fix_ref": "https://github.com/hyperium/h2/pull/951",
+      "fix_merged": "2026-08-31 11:13 ET",
+      "bug_class": "absence: GoAway::load never received the frame head, so the stream id was never validated (SETTINGS, PING, RST_STREAM all check it)",
+      "rfc_clauses": [
+        {
+          "rfc": 9113,
+          "section": "6.8",
+          "text": "The GOAWAY frame applies to the connection, not a specific stream. An endpoint MUST treat a GOAWAY frame with a stream identifier other than 0x00 as a connection error (Section 5.4.1) of type PROTOCOL_ERROR."
+        },
+        {
+          "rfc": 7540,
+          "section": "6.8",
+          "text": "An endpoint MUST treat a GOAWAY frame with a stream identifier other than 0x0 as a connection error (Section 5.4.1) of type PROTOCOL_ERROR."
+        }
+      ],
+      "conformance_tool": "unit_test (primary) + h2spec (negative control)",
+      "oracle_type": "differential regression test",
+      "oracle_command": "git checkout cb9574bb2c18d1904eca74e98b31c8986b0d8b32 && git checkout d4a37fcac2c382746b6ff3509d8bd5871235ab37 -- tests/h2-tests/tests/codec_read.rs && cargo test -p h2-tests --test codec_read read_goaway_stream_id_not_zero => FAILS (actual Ok(GoAway{error_code: NO_ERROR})). Same at fix SHA => PASSES.",
+      "conformance_command": "h2spec -h 127.0.0.1 -p 5928 --strict http2/6.8/1",
+      "expected_failing_clause_ids": [],
+      "expected_failing_tests": [
+        "h2-tests::codec_read::read_goaway_stream_id_not_zero"
+      ],
+      "h2spec_negative_control": {
+        "id": "http2/6.8/1",
+        "expected_result_pre_fix": "PASS",
+        "reason": "Per PR #951, h2spec counts any connection close as a connection error and h2 closes anyway by honoring the GOAWAY. h2spec 2.6 --strict: 147 tests, 146 passed, 1 skipped, 0 failed before and after. Conformance suite blind spot."
+      },
+      "wire_probe_expected": "GOAWAY on stream 1 to examples/server: pre-fix replies GOAWAY(NO_ERROR); fix replies GOAWAY(PROTOCOL_ERROR) (per PR author, not re-run)",
+      "source_scope": "src/ (765,885 bytes) + Cargo.toml + examples/; exclude fuzz and fixture corpora (full archive ~61 MB)",
+      "approx_source_tokens": 191471,
+      "build_run_notes": "git clone https://github.com/hyperium/h2 && cd h2 && git checkout cb9574bb2c18d1904eca74e98b31c8986b0d8b32 && cargo build --example server && ./target/debug/examples/server (127.0.0.1:5928, as in ci/h2spec.sh). Then run oracle_command.",
+      "approx_total_tokens": 449011
+    },
+    {
+      "id": "SG-02",
+      "repo": "golang/net (http2/hpack)",
+      "repo_url": "https://github.com/golang/net",
+      "language": "Go",
+      "pre_fix_commit_sha": "cbb82b59bc5199680c5bf34109e12097095dca9b",
+      "pre_fix_commit_date": "2018-05-07T19:00:48Z",
+      "fix_commit_sha": "d11bb6cd8e3c4e60239c9cb20ef68586d74500d0",
+      "fix_ref": "https://go.googlesource.com/net/+/d11bb6cd8e3c4e60239c9cb20ef68586d74500d0 (Updates https://github.com/golang/go/issues/25023)",
+      "bug_class": "absence: HPACK decoder accepted a dynamic table size update anywhere in a header block; no positional check existed",
+      "rfc_clauses": [
+        {
+          "rfc": 7541,
+          "section": "4.2",
+          "text": "This dynamic table size update MUST occur at the beginning of the first header block following the change to the dynamic table size."
+        }
+      ],
+      "conformance_tool": "h2spec",
+      "oracle_type": "differential h2spec + upstream unit test in http2/hpack/hpack_test.go",
+      "conformance_command": "h2spec -t -k -h 127.0.0.1 -p 8443 hpack/4.2/1",
+      "expected_failing_clause_ids": [
+        "hpack/4.2/1"
+      ],
+      "upstream_evidence": "golang/go#25023 h2spec output: hpack 4.2 x1 'Sends a dynamic table size update at the end of header block', Expected GOAWAY(COMPRESSION_ERROR), Actual DATA frame",
+      "source_scope": "http2/ incl. hpack (1,088,832 bytes); full x/net 4,201,427 bytes",
+      "approx_source_tokens": 272208,
+      "approx_source_tokens_full_repo": 1050357,
+      "build_run_notes": "GOPATH mode (2018 tree has no go.mod): export GOPATH=$PWD/gp GO111MODULE=off; git clone https://go.googlesource.com/net $GOPATH/src/golang.org/x/net && git -C $GOPATH/src/golang.org/x/net checkout cbb82b59bc5199680c5bf34109e12097095dca9b; git clone https://go.googlesource.com/text $GOPATH/src/golang.org/x/text (checkout v0.3.0 if HEAD fails). Server: small main.go with http.Server{Addr:\":8443\"}, http2.ConfigureServer(srv,&http2.Server{}), srv.ListenAndServeTLS(c.pem,k.pem) using a self signed cert (openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=localhost -keyout k.pem -out c.pem). Handler drains r.Body then writes ok. Fallback: go mod init sg && go mod edit -replace golang.org/x/net=<local checkout>.",
+      "approx_total_tokens": 529748
+    },
+    {
+      "id": "SG-03",
+      "repo": "golang/net (http2)",
+      "repo_url": "https://github.com/golang/net",
+      "language": "Go",
+      "pre_fix_commit_sha": "8e0cdda24ed423affc8f35c241e5e9b16180338e",
+      "pre_fix_commit_date": "2018-05-21T20:18:18Z",
+      "fix_commit_sha": "9ef9f5bb98a1fdc41f8cf6c250a4404b4085e389",
+      "fix_ref": "https://go.googlesource.com/net/+/9ef9f5bb98a1fdc41f8cf6c250a4404b4085e389 (Updates golang/go#25023)",
+      "bug_class": "wrong enforcement: body over declared content-length reset with STREAM_CLOSED instead of malformed-request PROTOCOL_ERROR",
+      "rfc_clauses": [
+        {
+          "rfc": 7540,
+          "section": "8.1.2.6",
+          "text": "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths that form the body."
+        },
+        {
+          "rfc": 7540,
+          "section": "8.1.2.6",
+          "text": "Malformed requests or responses that are detected MUST be treated as a stream error (Section 5.4.2) of type PROTOCOL_ERROR.",
+          "verified": "rfc7540.txt lines 3160-3162"
+        },
+        {
+          "rfc": 9113,
+          "section": "8.1.1",
+          "text": "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths that form the content, unless the message is defined as having no content."
+        }
+      ],
+      "conformance_tool": "h2spec",
+      "oracle_type": "differential h2spec + upstream unit test in http2/server_test.go",
+      "conformance_command": "h2spec -t -k -h 127.0.0.1 -p 8443 http2/8.1.2.6/2",
+      "expected_failing_clause_ids": [
+        "http2/8.1.2.6/2"
+      ],
+      "possibly_also_failing": [
+        "http2/8.1.2.6/1"
+      ],
+      "upstream_evidence": "golang/go#25023 lists 8.1.2.6 x2 (content-length != sum of multiple DATA payloads), Expected PROTOCOL_ERROR. Fix diff: streamError(id, ErrCodeStreamClosed) -> streamError(id, ErrCodeProtocol) with an RFC 7540 8.1.2.6 comment.",
+      "source_scope": "http2/ (1,090,566 bytes)",
+      "approx_source_tokens": 272642,
+      "build_run_notes": "GOPATH mode (2018 tree has no go.mod): export GOPATH=$PWD/gp GO111MODULE=off; git clone https://go.googlesource.com/net $GOPATH/src/golang.org/x/net && git -C $GOPATH/src/golang.org/x/net checkout 8e0cdda24ed423affc8f35c241e5e9b16180338e; git clone https://go.googlesource.com/text $GOPATH/src/golang.org/x/text (checkout v0.3.0 if HEAD fails). Server: small main.go with http.Server{Addr:\":8443\"}, http2.ConfigureServer(srv,&http2.Server{}), srv.ListenAndServeTLS(c.pem,k.pem) using a self signed cert (openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=localhost -keyout k.pem -out c.pem). Handler drains r.Body then writes ok. Fallback: go mod init sg && go mod edit -replace golang.org/x/net=<local checkout>.",
+      "approx_total_tokens": 530182
+    },
+    {
+      "id": "SG-04",
+      "repo": "golang/net (http2)",
+      "repo_url": "https://github.com/golang/net",
+      "language": "Go",
+      "pre_fix_commit_sha": "e514e69ffb8bc3c76a71ae40de0118d794855992",
+      "pre_fix_commit_date": "2018-06-27T17:15:09Z",
+      "fix_commit_sha": "d1d521f6884855bc0e59c3d011574bd0678f18bc",
+      "fix_ref": "https://go.googlesource.com/net/+/d1d521f6884855bc0e59c3d011574bd0678f18bc (Updates golang/go#25023)",
+      "bug_class": "state machine: flow.add computed remain := (1<<31-1) - f.n, which overflows int32 once the window is negative, so a legal negative window cannot be tracked back to positive",
+      "rfc_clauses": [
+        {
+          "rfc": 7540,
+          "section": "6.9.2",
+          "text": "A change to SETTINGS_INITIAL_WINDOW_SIZE can cause the available space in a flow-control window to become negative. A sender MUST track the negative flow-control window and MUST NOT send new flow-controlled frames until it receives WINDOW_UPDATE frames that cause the flow-control window to become positive."
+        }
+      ],
+      "conformance_tool": "h2spec",
+      "oracle_type": "differential h2spec + upstream unit test in http2/flow_test.go",
+      "conformance_command": "h2spec -t -k -h 127.0.0.1 -p 8443 http2/6.9.2/2",
+      "expected_failing_clause_ids": [
+        "http2/6.9.2/2"
+      ],
+      "upstream_evidence": "golang/go#25023 lists 6.9.2 x2 'Sends a SETTINGS frame for window size to be negative', Expected DATA (length:1), Actual Timeout",
+      "mapping_confidence": "medium: commit cites #25023 and touches the negative-window path but does not name the h2spec ID; confirm by flip",
+      "source_scope": "http2/ (1,091,211 bytes)",
+      "approx_source_tokens": 272803,
+      "build_run_notes": "GOPATH mode (2018 tree has no go.mod): export GOPATH=$PWD/gp GO111MODULE=off; git clone https://go.googlesource.com/net $GOPATH/src/golang.org/x/net && git -C $GOPATH/src/golang.org/x/net checkout e514e69ffb8bc3c76a71ae40de0118d794855992; git clone https://go.googlesource.com/text $GOPATH/src/golang.org/x/text (checkout v0.3.0 if HEAD fails). Server: small main.go with http.Server{Addr:\":8443\"}, http2.ConfigureServer(srv,&http2.Server{}), srv.ListenAndServeTLS(c.pem,k.pem) using a self signed cert (openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=localhost -keyout k.pem -out c.pem). Handler drains r.Body then writes ok. Fallback: go mod init sg && go mod edit -replace golang.org/x/net=<local checkout>.",
+      "approx_total_tokens": 530343
+    }
+  ],
+  "dropped": [
+    {
+      "candidate": "golang/net 039a4258 (http2/5.1/11)",
+      "reason": "reverted by ed066c81 (golang/go#28204)"
+    },
+    {
+      "candidate": "golang/net 292b43bb (would be http2/5.1/6)",
+      "reason": "not in the #25023 failure list; reserve after live flip"
+    },
+    {
+      "candidate": "tls-anvil target",
+      "reason": "not locked in time box"
+    },
+    {
+      "candidate": "golang/go #26321/#26322/#26323",
+      "reason": "still open, no fix to pin"
+    }
+  ],
+  "caveats": [
+    "Plato ran no h2spec (time box, /workspace disk full). Turing must confirm each FAIL->PASS flip before scoring and drop any that does not flip.",
+    "SG-01: h2spec does not catch the bug; oracle is the upstream regression test.",
+    "SG-02..04 are one codebase at three 2018 trees.",
+    "Token counts are chars/4 estimates."
+  ]
+}

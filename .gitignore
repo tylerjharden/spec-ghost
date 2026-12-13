@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.audit/
+*.egg-info/
+dist/
+node_modules/
+web/out/
+web/.next/
+web/public/benchmark.json
+benchmark/cached/**
+!benchmark/cached/.gitkeep
