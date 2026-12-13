@@ -1,6 +1,6 @@
 import benchmark from "../data/benchmark.json";
-import { Matrix } from "../components/Matrix";
+import { XrayScreen } from "../components/xray/XrayScreen";
 
 export default function Page() {
-  return <Matrix corpusStatus={benchmark.corpus_status} />;
+  return <XrayScreen summary={benchmark} />;
 }

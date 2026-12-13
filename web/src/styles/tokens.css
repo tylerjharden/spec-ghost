@@ -1,0 +1,138 @@
+/* SubQ Contextmaxxing trio v2 · shared portfolio theme · tylerjharden.dev
+   Drop-in CSS custom properties. Fonts (OFL, Google Fonts):
+   Space Grotesk 500/600/700 · Inter 400/500/600 · JetBrains Mono 400/500/600/700 */
+
+:root {
+  /* Type */
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --fs-hero: 28px;   --lh-hero: 34px;   /* view title, display 600, -0.02em */
+  --fs-h2: 17px;     --lh-h2: 24px;     /* panel title, display 600 */
+  --fs-body: 13.5px; --lh-body: 20px;   /* ui 400 */
+  --fs-small: 12px;  --lh-small: 17px;  /* ui 400/500 */
+  --fs-code: 12.5px; --lh-code: 20px;   /* mono 400 */
+  --fs-label: 10.5px;--lh-label: 14px;  /* mono 600, uppercase, +0.08em */
+  --fs-metric: 22px; --lh-metric: 26px; /* mono 600, tnum */
+  --fs-metric-2: 15px;                  /* mono 500, baseline row */
+
+  /* Surfaces */
+  --bg: #07090C;
+  --surface-1: #0C1016;
+  --surface-2: #111720;
+  --surface-3: #18202B;
+  --surface-inset: #05070A;
+
+  /* Hairlines (always 1px) */
+  --line: rgba(255, 255, 255, 0.07);
+  --line-2: rgba(255, 255, 255, 0.12);
+  --line-3: rgba(255, 255, 255, 0.22);
+
+  /* Text */
+  --text-1: #EEF2F6;  /* 16.9:1 on surface-1 */
+  --text-2: #B3BCC8;  /*  9.9:1 */
+  --text-3: #8892A1;  /*  6.1:1 */
+  --text-4: #5E6878;  /*  3.4:1 decorative / disabled only, never data */
+
+  /* Baseline (Fair RAG + reranker): always neutral, never accent */
+  --fair: #9AA4B5;
+  --fair-soft: rgba(154, 164, 181, 0.12);
+  --fair-line: rgba(154, 164, 181, 0.30);
+
+  /* Semantics (shared across all three apps) */
+  --pass: #4FD18B;      --pass-soft: rgba(79, 209, 139, 0.12);   --pass-line: rgba(79, 209, 139, 0.40);
+  --fail: #FF5F5F;      --fail-soft: rgba(255, 95, 95, 0.12);    --fail-line: rgba(255, 95, 95, 0.45);
+  --drift: #F5B54A;     --drift-soft: rgba(245, 181, 74, 0.14);  --drift-line: rgba(245, 181, 74, 0.45);
+  --omission: #FF7A45;  --omission-soft: rgba(255, 122, 69, 0.10); --omission-line: rgba(255, 122, 69, 0.55);
+  --partial: var(--drift);
+  --info: #7DB8FF;
+
+  /* Radii, spacing, motion */
+  --r-xs: 3px; --r-sm: 5px; --r-md: 8px; --r-lg: 12px; --r-pill: 999px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --dur-1: 120ms; --dur-2: 220ms; --dur-3: 420ms;
+
+  /* Hero View viewport contract */
+  --hero-w: 1440px; --hero-h: 810px;
+  --topbar-h: 52px; --footer-h: 30px; --page-pad: 20px;
+
+  /* Default accent (overridden per app) */
+  --accent: #EEF2F6;
+  --accent-soft: rgba(238, 242, 246, 0.10);
+  --accent-line: rgba(238, 242, 246, 0.35);
+  --accent-glow: rgba(238, 242, 246, 0.25);
+  --accent-ink: #07090C;
+
+  /* Per-app signature accents, exposed globally */
+  --bz-accent: #3DE3A6;  --bz-accent-2: #F2C35B; /* emerald causal path · gold origin */
+  --bz-soft: rgba(61, 227, 166, 0.12); --bz-line: rgba(61, 227, 166, 0.38); --bz-glow: rgba(61, 227, 166, 0.35);
+  --rr-accent: #5CC8FF;  --rr-accent-2: #FF5F5F; /* radar cyan · cutoff red */
+  --rr-soft: rgba(92, 200, 255, 0.12); --rr-line: rgba(92, 200, 255, 0.38); --rr-glow: rgba(92, 200, 255, 0.35);
+  --sg-accent: #A98BFF;  --sg-accent-2: #FF7A45; /* spectral violet · omission orange */
+  --sg-soft: rgba(169, 139, 255, 0.13); --sg-line: rgba(169, 139, 255, 0.40); --sg-glow: rgba(169, 139, 255, 0.35);
+}
+
+[data-app="bz"] { --accent: var(--bz-accent); --accent-2: var(--bz-accent-2); --accent-soft: var(--bz-soft); --accent-line: var(--bz-line); --accent-glow: var(--bz-glow); }
+[data-app="rr"] { --accent: var(--rr-accent); --accent-2: var(--rr-accent-2); --accent-soft: var(--rr-soft); --accent-line: var(--rr-line); --accent-glow: var(--rr-glow); }
+[data-app="sg"] { --accent: var(--sg-accent); --accent-2: var(--sg-accent-2); --accent-soft: var(--sg-soft); --accent-line: var(--sg-line); --accent-glow: var(--sg-glow); }
+
+/* Savant always takes the app accent */
+:root, [data-app] { --savant: var(--accent); --savant-soft: var(--accent-soft); }
+
+/* Optional light "paper" variant for long-form writeups, continuity with clause-xray / pr-oracle */
+[data-theme="paper"] {
+  --bg: #F6F3EC; --surface-1: #FBF9F4; --surface-2: #F1EDE4; --surface-3: #E8E3D8; --surface-inset: #EFEBE2;
+  --line: rgba(20, 22, 26, 0.08); --line-2: rgba(20, 22, 26, 0.14); --line-3: rgba(20, 22, 26, 0.26);
+  --text-1: #15171B; --text-2: #3D434D; --text-3: #5F6772; --text-4: #9AA0A8;
+  --fair: #5F6772; --fair-soft: rgba(95, 103, 114, 0.10);
+  --bz-accent: #0E9F6E; --rr-accent: #0B7FB8; --sg-accent: #6B4FE0;
+}
+
+/* ===== v2 additions ===== */
+:root {
+  /* Editorial surfaces: v2 drops boxed cards for rules + one evidence object per demo */
+  --ink: #05070A;            /* deepest field, evidence objects sit on it */
+  --rule: rgba(255,255,255,0.09);
+  --rule-strong: rgba(255,255,255,0.18);
+  --fs-display: 40px; --lh-display: 44px;   /* v2 hero sentence, Space Grotesk 600, -0.025em */
+  --fs-index: 11px;                          /* section index numerals 01 02 03 */
+
+  /* AI SDK tool-part state colors */
+  --state-streaming: var(--accent);   /* input-streaming: shimmer */
+  --state-available: var(--text-2);   /* input-available: spinner, running */
+  --state-output: var(--pass);        /* output-available */
+  --state-error: var(--fail);         /* output-error */
+
+  /* ===== Motion tokens ===== */
+  --dur-instant: 0ms;
+  --dur-micro: 120ms;    /* hover, press, focus ring */
+  --dur-short: 200ms;    /* chip state swaps, tooltips */
+  --dur-base: 320ms;     /* panel content swaps, selection */
+  --dur-long: 560ms;     /* path draws, sheet lifts */
+  --dur-reveal: 900ms;   /* the one reveal moment per demo */
+  --dur-scan: 2400ms;    /* SpecGhost scan band loop */
+  --stagger-tight: 24ms; /* tape frames, code lines */
+  --stagger-base: 48ms;  /* trace rows, ledger rows */
+  --stagger-loose: 90ms; /* filing sheets */
+  --token-tick: 16ms;    /* streamed token reveal cadence */
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);       /* default enter */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);   /* reveals, path draws */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);    /* scrubs, camera moves */
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);        /* exits only */
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);      /* chips, toggles */
+  --ease-linear: linear;                            /* scan band, progress */
+
+  /* Springs (mirror motion.ts; CSS cannot express them, documented for parity) */
+  --spring-snappy: "stiffness 520 / damping 38 / mass 0.8";
+  --spring-settle: "stiffness 320 / damping 32 / mass 1";
+  --spring-layout: "stiffness 400 / damping 40 / mass 1";
+  --spring-tether: "stiffness 180 / damping 12 / mass 0.9";
+  --spring-drift:  "stiffness 110 / damping 22 / mass 1.2";
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-micro: 0ms; --dur-short: 0ms; --dur-base: 0ms; --dur-long: 0ms; --dur-reveal: 0ms; --dur-scan: 0ms;
+          --stagger-tight: 0ms; --stagger-base: 0ms; --stagger-loose: 0ms; --token-tick: 0ms; }
+}
