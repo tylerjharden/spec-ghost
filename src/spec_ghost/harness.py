@@ -78,6 +78,10 @@ def run_benchmark(
         summary["corpus_status"] = "pending"
         summary["arms"] = [arm.value for arm in arms]
         summary["runs_per_arm"] = runs
+    expected = len(cases) * len(arms) * runs
+    scored = sum(len(items) for items in runs_by_arm.values())
+    if scored != expected:
+        summary["corpus_status"] = "pending"
     summary["oracle_blocked"] = sorted(blocked)
     # The published summary schema has no oracle field. Keep the gate beside it.
     gate = {"blocked": sorted(blocked), "corpus_status": summary["corpus_status"]}
@@ -129,15 +133,17 @@ def _findings(
         return None
     arm_rows = answers.get(arm.value)
     if not isinstance(arm_rows, dict):
-        return ()
+        return None
     row = arm_rows.get(case_id)
     if row is None:
-        return ()
+        return None
     if isinstance(row, dict) and isinstance(row.get("runs"), list):
         runs = row["runs"]
-        if run_index >= len(runs):
-            return ()
+        if run_index >= len(runs) or runs[run_index] is None:
+            return None
         return findings_from_json({"findings": runs[run_index]})
+    if run_index > 0:
+        return None
     return findings_from_json({"findings": row})
 
 
